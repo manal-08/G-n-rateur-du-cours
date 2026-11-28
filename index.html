@@ -1,0 +1,3871 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُستخرِج ومُنسِّق الدروس والعروض الذكي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base box model and responsive fluid layout rules */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body.screen-one-bg {
+      background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 55%, #fff7ed 100%);
+      min-height: 100vh;
+    }
+
+    body.screen-two-bg {
+      background: linear-gradient(145deg, #5b7cfa 0%, #8b5cf6 48%, #f59e0b 100%);
+      min-height: 100vh;
+    }
+
+    .ltr-math {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+
+    /* Strict #000000 and zero-underline enforcement across body paragraphs */
+    .strict-black-paragraph,
+    .strict-black-paragraph * {
+      color: #000000 !important;
+      text-decoration: none !important;
+      text-decoration-line: none !important;
+      border-bottom: none !important;
+    }
+
+    .no-underline-label {
+      text-decoration: none !important;
+      text-decoration-line: none !important;
+    }
+
+    .exemple-badge {
+      display: inline-block;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-inline-end: 8px;
+      text-decoration: none !important;
+      text-decoration-line: none !important;
+      line-height: 1.45;
+    }
+
+    .analyse-cta-gradient {
+      background: linear-gradient(90deg, #7c3aed 0%, #a855f7 45%, #f97316 100%);
+      box-shadow: 0 12px 26px rgba(124, 58, 237, 0.28);
+    }
+
+    .analyse-cta-gradient:hover {
+      filter: brightness(1.04);
+    }
+
+    .pill-btn-red {
+      background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
+    }
+
+    .pill-btn-orange {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .pill-btn-edit {
+      background-color: rgba(255, 255, 255, 0.96);
+      color: #5b21b6 !important;
+      border: 2px solid #7c3aed;
+    }
+
+    /* Four illustrated mathematics slide templates */
+    .math-slide-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background-color: #ffffff;
+      color: #000000;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .math-border-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      display: block;
+    }
+
+    .math-slide-inner {
+      position: relative;
+      z-index: 2;
+      /* Restore clean original inner margins so borders frame content naturally */
+      padding: clamp(32px, 6vw, 56px) clamp(28px, 6.5vw, 68px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 360px;
+    }
+
+    .math-slide-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .tpl-modele_1 .math-slide-inner {
+      font-family: 'Amiri', 'Cairo', serif;
+    }
+
+    .tpl-modele_2 .math-slide-topbar {
+      border-bottom-color: rgba(200, 150, 62, 0.35);
+    }
+
+    .tpl-modele_3 .math-slide-topbar {
+      border-bottom-color: rgba(31, 97, 59, 0.28);
+    }
+
+    .tpl-modele_4 .math-slide-topbar {
+      border-bottom-color: rgba(51, 33, 91, 0.28);
+    }
+
+    /* Dedicated cover slide styling (Slide 1 only): large bold red lesson title */
+    .cover-title-slide-inner {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cover-lesson-title-red {
+      color: #dc2626 !important;
+      font-weight: 800;
+      font-size: clamp(1.75rem, 4.4vw, 3rem);
+      line-height: 1.35;
+      text-decoration: none !important;
+      text-decoration-line: none !important;
+      word-break: break-word;
+    }
+
+    .slide-block-row {
+      border-radius: 12px;
+      word-break: break-word;
+    }
+
+    .slide-block-row:hover {
+      background-color: rgba(248, 250, 252, 0.78);
+    }
+
+    .gallery-template-card {
+      border-radius: 18px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .gallery-template-card:hover {
+      transform: translateY(-2px);
+      border-color: #8b5cf6;
+    }
+
+    .gallery-template-card.selected {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+    }
+
+    #presentationModeOverlay.active {
+      display: flex;
+    }
+
+    #shapeTrimCanvas {
+      touch-action: none;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printAllSlidesContainer {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        width: 100% !important;
+      }
+      .print-slide-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 92vh !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-after: always;
+      }
+      .strict-black-paragraph,
+      .strict-black-paragraph *,
+      .no-underline-label,
+      .exemple-badge {
+        color: #000000 !important;
+        text-decoration: none !important;
+        text-decoration-line: none !important;
+        border-bottom: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="screen-one-bg flex flex-col">
+  <!-- Toast Banner -->
+  <div id="globalToastBar" class="no-print hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%]">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+      <span id="globalToastText" class="leading-snug break-words"></span>
+      <button type="button" id="closeToastBtn" class="text-slate-300 hover:text-white font-extrabold shrink-0">✕</button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 1: "Analyse des Cours" ==================== -->
+  <section id="screenOneView" class="no-print w-full max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5 flex-1">
+    <!-- Top Bar: Per-Tag Colors Button, Edit/Table Trigger, Center Title, API Key Button -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          id="openColorsModalBtn"
+          title="تغيير الألوان / Couleurs des titres & balises"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-purple-50 text-purple-900 border-2 border-purple-300 shadow-sm text-xs font-extrabold transition shrink-0"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="13.5" cy="6.5" r="1.5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r="1.5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r="1.5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r="1.5" fill="currentColor" />
+            <path d="M12 2a10 10 0 1 0 0 20c1.6 0 2.5-1.1 2.5-2.3 0-.6-.2-1.1-.5-1.5-.3-.4-.4-.8-.4-1.2 0-1.1.9-2 2-2h2.4c2.2 0 4-1.8 4-4 0-5.1-4.5-9-10-9z" />
+          </svg>
+          <span>تغيير الألوان</span>
+        </button>
+
+        <button
+          type="button"
+          id="toggleExtractedTableBtn"
+          title="تعديل / جدول المحتوى"
+          class="flex items-center gap-1 px-3 py-2 rounded-full bg-white hover:bg-indigo-50 text-indigo-950 border border-indigo-200 shadow-sm text-xs font-extrabold transition shrink-0"
+        >
+          <span>✎</span>
+          <span>تعديل / جدول المحتوى</span>
+        </button>
+      </div>
+
+      <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 text-center leading-tight">
+        Analyse des Cours
+      </h1>
+
+      <button
+        type="button"
+        id="openApiKeyModalBtn"
+        title="إعداد مفتاح Gemini API"
+        class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md flex items-center justify-center hover:brightness-105 transition shrink-0"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="7.5" cy="15.5" r="4.5" />
+          <path d="m10.7 12.3 9.3-9.3" />
+          <path d="m17 6 3 3" />
+          <path d="m14.5 8.5 3 3" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Collapsible API Key Panel -->
+    <div id="apiKeyCollapsiblePanel" class="hidden bg-white rounded-2xl border border-purple-200 p-4 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <label for="geminiApiKeyInput" class="text-xs font-extrabold text-slate-900">
+          مفتاح Gemini API (`gemini-3-flash-preview`) — اختياري (يعمل التحليل المحلي تلقائياً بدونه)
+        </label>
+        <span id="apiKeyStatusTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+          غير محفوظ
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input
+          id="geminiApiKeyInput"
+          type="password"
+          placeholder="AIzaSy..."
+          class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm text-black bg-slate-50 focus:outline-none focus:border-purple-600 focus:bg-white"
+        />
+        <button
+          type="button"
+          id="saveGeminiKeyBtn"
+          class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shrink-0"
+        >
+          حفظ
+        </button>
+        <button
+          type="button"
+          id="clearGeminiKeyBtn"
+          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition shrink-0"
+        >
+          مسح
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Upload Dropzone Card -->
+    <div
+      id="mainUploadDropzone"
+      class="bg-white/95 rounded-3xl border-2 border-dashed border-teal-500/80 p-6 sm:p-7 text-center shadow-sm space-y-3 transition"
+    >
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M17.5 19H7a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 17.8 8.5 4 4 0 0 1 17.5 19Z" />
+          <path d="m12 16v-6" />
+          <path d="m9.5 12.5 2.5-2.5 2.5 2.5" />
+        </svg>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-xl sm:text-2xl font-extrabold tracking-wide text-teal-600">UPLOAD</div>
+        <p class="text-sm font-bold text-slate-600">Glisser votre fichier ici</p>
+        <p class="text-xs text-slate-500">صور الدروس (PNG, JPG, WEBP) وملفات PDF — أو لصق مباشر (Ctrl+V)</p>
+      </div>
+
+      <input
+        id="courseFileInput"
+        type="file"
+        accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
+        multiple
+        class="hidden"
+      />
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button
+          type="button"
+          id="pickCourseFilesBtn"
+          class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition"
+        >
+          اختيار ملف أو صور
+        </button>
+        <button
+          type="button"
+          id="trySampleLessonBtn"
+          class="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs sm:text-sm font-extrabold transition"
+        >
+          تجربة درس جاهز
+        </button>
+        <button
+          type="button"
+          id="clearUploadedFilesBtn"
+          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+        >
+          مسح
+        </button>
+      </div>
+
+      <!-- Attached Files Preview Strip -->
+      <div id="attachedFilesBox" class="hidden pt-3 border-t border-slate-100 text-right space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+          <span id="attachedFilesCount">الملفات المحمّلة (0)</span>
+          <span class="text-teal-700">جاهز للتحليل (دفعات 5 ملفات)</span>
+        </div>
+        <div id="attachedFilesList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Template Selector Button ("اختيار قالب العرض") + Active Template Pill -->
+    <div class="bg-white rounded-3xl border-2 border-purple-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <button
+        type="button"
+        id="openTemplateGalleryBtn"
+        class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-300 text-xs sm:text-sm font-extrabold transition"
+      >
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-500 via-purple-600 to-orange-400 text-white flex items-center justify-center text-sm font-extrabold shrink-0">
+          ⊞
+        </span>
+        <span>اختيار قالب العرض</span>
+      </button>
+
+      <span id="activeTemplateSummaryBadge" class="px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-950 text-xs font-extrabold">
+        Modèle 1
+      </span>
+    </div>
+
+    <!-- Collapsible Unified Extraction & Slide Assignment Table on Screen 1 -->
+    <div id="screenOneUnifiedTablePanel" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <span class="text-xs sm:text-sm font-extrabold text-slate-900">جدول العناصر المستخرجة وتوزيع الشرائح</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="s1AddTextItemBtn"
+            class="px-3 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-extrabold"
+          >
+            + إضافة عنصر
+          </button>
+          <button
+            type="button"
+            id="s1RebuildSlidesBtn"
+            class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-extrabold"
+          >
+            إعادة بناء الشرائح
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full border-collapse text-right text-xs">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 font-extrabold text-slate-900">
+              <th class="py-2 px-2.5 w-9 text-center">#</th>
+              <th class="py-2 px-2.5 w-28">النوع</th>
+              <th class="py-2 px-2.5">المحتوى</th>
+              <th class="py-2 px-2.5 w-36">الشرائح</th>
+              <th class="py-2 px-2.5 w-24 text-center">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="screenOneTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Lesson Title Input -->
+    <div class="bg-white/95 rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <label for="lessonTitleField" class="text-xs font-extrabold text-slate-800 shrink-0">
+        عنوان الدرس:
+      </label>
+      <input
+        id="lessonTitleField"
+        type="text"
+        class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-500 focus:outline-none px-3 py-1.5 text-xs sm:text-sm font-bold text-black ltr-math"
+      />
+    </div>
+
+    <!-- Primary Gradient CTA Button ("تحليل / Analyse") -->
+    <button
+      type="button"
+      id="runAnalyseBtn"
+      class="analyse-cta-gradient w-full py-4 px-6 rounded-2xl text-white text-lg sm:text-xl font-extrabold tracking-wide transition active:scale-[0.99]"
+    >
+      تحليل / Analyse
+    </button>
+
+    <!-- Status / Progress Box -->
+    <div
+      id="analyseStatusBox"
+      role="status"
+      aria-live="polite"
+      class="bg-white/95 rounded-2xl border border-slate-200 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 space-y-2 shadow-sm"
+    >
+      <div id="analyseStatusText" class="leading-relaxed break-words">
+        اختر قالب العرض عبر «اختيار قالب العرض»، أو أرفق صوراً / PDF أو اضغط «تجربة درس جاهز»، ثم اضغط «تحليل / Analyse».
+      </div>
+      <div id="analyseProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+        <div id="analyseProgressBar" class="h-2 bg-gradient-to-r from-purple-600 to-orange-500 transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: "Présentation PPTX" ==================== -->
+  <section id="screenTwoView" class="no-print hidden w-full max-w-3xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-4 flex-1">
+    <!-- Top Screen 2 Header -->
+    <div class="text-center text-white space-y-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <button
+          type="button"
+          id="backToAnalyseBtn"
+          class="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold backdrop-blur-sm transition"
+        >
+          ← رجوع للرفع
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="openPresentationModeBtn"
+            class="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold backdrop-blur-sm transition"
+          >
+            ⛶ وضع العرض
+          </button>
+          <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+            Étape 2 / 2 • Cours généré
+          </span>
+        </div>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold drop-shadow-sm">Présentation PPTX</h2>
+    </div>
+
+    <!-- 3 Action Pills: Télécharger PDF, Télécharger PPTX, Modifier / Changer -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <button
+        type="button"
+        id="downloadPdfPillBtn"
+        class="pill-btn-red py-2.5 px-4 rounded-full text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+      >
+        <span>↓</span>
+        <span>Télécharger PDF</span>
+      </button>
+
+      <button
+        type="button"
+        id="downloadPptxPillBtn"
+        class="pill-btn-orange py-2.5 px-4 rounded-full text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+      >
+        <span>↓</span>
+        <span>Télécharger PPTX</span>
+      </button>
+
+      <button
+        type="button"
+        id="toggleModifierChangerBtn"
+        class="pill-btn-edit py-2.5 px-4 rounded-full text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+      >
+        <span>✎</span>
+        <span>Modifier / Changer</span>
+      </button>
+    </div>
+
+    <!-- Collapsible "Modifier / Changer" Slide Ordering, Assignment & Editing Drawer -->
+    <div
+      id="modifierChangerPanel"
+      class="hidden bg-white rounded-3xl border-2 border-purple-300 p-4 sm:p-5 shadow-xl space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">تعديل العناصر وترتيب الشرائح</h3>
+          <p class="text-xs text-slate-600 mt-0.5">
+            غيّر ترتيب العناصر داخل الشريحة، بدّل القالب، أعد التجميع التلقائي أو عدّل أي عنصر أو شكل.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="s2OpenGalleryBtn"
+            class="px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-300 text-xs font-extrabold transition"
+          >
+            اختيار قالب العرض
+          </button>
+          <button
+            type="button"
+            id="reAutoGroupBtn"
+            class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold transition"
+          >
+            تجميع تلقائي
+          </button>
+          <button
+            type="button"
+            id="panelAddSlideBtn"
+            class="px-3.5 py-1.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition"
+          >
+            + شريحة جديدة
+          </button>
+          <button
+            type="button"
+            id="closeModifierPanelBtn"
+            class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition"
+          >
+            إغلاق
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Slide Items Direct Editor & Ordering Box -->
+      <div class="bg-purple-50/90 rounded-2xl border-2 border-purple-300 p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="currentSlideOrderTitle" class="text-xs sm:text-sm font-extrabold text-purple-950">
+            فقرات وعناصر الشريحة 1 — اضغط «تعديل» لتعديل أي فقرة أو شكل مباشرة
+          </span>
+          <button
+            type="button"
+            id="deleteCurrentSlideBtn"
+            class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200"
+          >
+            حذف الشريحة الحالية
+          </button>
+        </div>
+        <div id="currentSlideOrderList" class="space-y-2"></div>
+      </div>
+
+      <!-- Unified Table of All Extracted Items (Every Extracted Paragraph & Slide Assignment) -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="allExtractedItemsSummaryLabel" class="text-xs sm:text-sm font-extrabold text-slate-900">
+            جميع الفقرات والعناصر المستخرجة — اختر الشريحة لكل فقرة أو أضفها للشريحة الحالية
+          </span>
+          <button
+            type="button"
+            id="panelAddSlideForAssignBtn"
+            class="px-3 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-950 text-xs font-extrabold"
+          >
+            + شريحة جديدة للتوزيع
+          </button>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full border-collapse text-right text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-900">
+                <th class="py-2.5 px-3 w-10 text-center">#</th>
+                <th class="py-2.5 px-3 w-32">النوع</th>
+                <th class="py-2.5 px-3 min-w-[200px]">المحتوى / الفقرة</th>
+                <th class="py-2.5 px-3 min-w-[210px]">اختيار الشريحة</th>
+                <th class="py-2.5 px-3 w-24 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="modifierItemsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main White Deck Card: "Aperçu du Cours PPTX • X diapositives" -->
+    <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span
+          id="pptxPreviewHeaderPill"
+          class="inline-flex items-center px-4 py-1.5 rounded-full bg-purple-100 text-purple-900 text-xs sm:text-sm font-extrabold"
+        >
+          Aperçu du Cours PPTX • 1 diapositive
+        </span>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full" id="screenTwoSlideDots"></div>
+      </div>
+
+      <div id="screenTwoActiveSlideContainer" class="w-full"></div>
+    </div>
+
+    <!-- Bottom Navigation Pills ("← Précédent" and "Suivant →") -->
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <button
+        type="button"
+        id="pptxPrevSlideBtn"
+        class="px-5 py-3 rounded-full bg-white/25 hover:bg-white/35 text-white border border-white/60 text-sm sm:text-base font-extrabold backdrop-blur-sm transition flex items-center gap-2"
+      >
+        <span>←</span>
+        <span>Précédent</span>
+      </button>
+
+      <button
+        type="button"
+        id="pptxNextSlideBtn"
+        class="px-6 py-3 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-700 hover:brightness-105 text-white text-sm sm:text-base font-extrabold shadow-lg transition flex items-center gap-2"
+      >
+        <span>Suivant</span>
+        <span>→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== TEMPLATE GALLERY MODAL ("اختيار قالب العرض") ==================== -->
+  <div
+    id="templateGalleryModal"
+    class="no-print fixed inset-0 z-50 bg-slate-950/65 hidden items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="اختيار قالب العرض"
+  >
+    <div class="bg-white rounded-3xl border border-purple-200 max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+            اختيار قالب العرض / Choisir un modèle
+          </h3>
+          <p class="text-xs text-slate-600 mt-0.5">
+            اختر أحد القوالب الأربعة المصممة لدروس الرياضيات مع معاينة مباشرة للإطار والرموز.
+          </p>
+        </div>
+        <button type="button" id="closeTemplateGalleryX" class="text-slate-600 hover:text-black font-extrabold text-base px-2">
+          ✕
+        </button>
+      </div>
+
+      <div id="templateGalleryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button
+          type="button"
+          id="confirmTemplateGalleryBtn"
+          class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold transition"
+        >
+          اعتماد القالب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN PRESENTATION MODE OVERLAY ==================== -->
+  <div
+    id="presentationModeOverlay"
+    class="no-print fixed inset-0 z-50 hidden flex-col justify-between bg-slate-950/95 p-4 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="وضع العرض التقديمي"
+  >
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between gap-2 text-white mb-3">
+      <span id="presModeCounter" class="text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full bg-white/15">
+        1 / 1
+      </span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="presPrevBtn"
+          class="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-extrabold"
+        >
+          ← Précédent
+        </button>
+        <button
+          type="button"
+          id="presNextBtn"
+          class="px-4 py-1.5 rounded-full bg-purple-600 hover:bg-purple-700 text-xs sm:text-sm font-extrabold"
+        >
+          Suivant →
+        </button>
+        <button
+          type="button"
+          id="exitPresentationModeBtn"
+          class="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-xs sm:text-sm font-extrabold"
+        >
+          خروج ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="presentationModeStage" class="max-w-4xl w-full mx-auto my-auto"></div>
+
+    <div class="max-w-4xl w-full mx-auto text-center text-slate-300 text-xs mt-3">
+      استخدم الأسهم (← / →) أو السحب للتنقل بين الشرائح، و Esc للخروج.
+    </div>
+  </div>
+
+  <!-- ==================== COLOR CUSTOMIZER MODAL ("تغيير الألوان") ==================== -->
+  <div
+    id="colorsPickerModal"
+    class="no-print fixed inset-0 z-50 bg-slate-950/60 hidden items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="تغيير الألوان"
+  >
+    <div class="bg-white rounded-3xl border border-purple-200 max-w-lg w-full p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+            تغيير الألوان • Couleurs des titres &amp; balises
+          </h3>
+          <p class="text-xs text-slate-600 mt-0.5">
+            لون مستقل لكل عنوان أو وسم (`Propriété`، `Règle`، `Définition`، `Remarque`، `Exemple`...). فقرات المتن تبقى سوداء (#000000) بلا تسطير.
+          </p>
+        </div>
+        <button type="button" id="closeColorsModalX" class="text-slate-600 hover:text-black font-extrabold text-base px-2">
+          ✕
+        </button>
+      </div>
+
+      <div id="colorsLiveSwatchBar" class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200"></div>
+
+      <div id="individualTagColorGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <button
+          type="button"
+          id="resetDefaultTagColorsBtn"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition"
+        >
+          استعادة الألوان الافتراضية
+        </button>
+        <button
+          type="button"
+          id="applyAndCloseColorsBtn"
+          class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold transition"
+        >
+          اعتماد الألوان
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SINGLE ITEM EDIT & SHAPE TRIM MODAL ==================== -->
+  <div
+    id="singleItemModal"
+    class="no-print fixed inset-0 z-50 bg-slate-950/65 hidden items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="تعديل العنصر"
+  >
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 id="singleItemModalTitle" class="text-base font-extrabold text-slate-900">تعديل العنصر</h3>
+        <button type="button" id="closeSingleItemModalX" class="text-slate-600 hover:text-black font-extrabold px-2">
+          ✕
+        </button>
+      </div>
+
+      <div id="singleItemTextInputGroup">
+        <label for="singleItemTextArea" class="block text-xs font-bold text-slate-800 mb-1">النص</label>
+        <textarea
+          id="singleItemTextArea"
+          rows="3"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-black bg-white focus:outline-none focus:border-purple-600"
+        ></textarea>
+      </div>
+
+      <div id="singleItemTypeColorGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="singleItemTypeSelect" class="block text-xs font-bold text-slate-800 mb-1">التصنيف</label>
+          <select
+            id="singleItemTypeSelect"
+            class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-black bg-white"
+          >
+            <option value="heading_roman">عنوان رئيسي (I, II...)</option>
+            <option value="heading_sub">عنوان فرعي (a, b...)</option>
+            <option value="category_header">رأس فقرة (Définition, Propriété, Règle...)</option>
+            <option value="paragraph">فقرة / Exemple (#000000 بلا تسطير)</option>
+            <option value="shape">شكل هندسي (Shape)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="singleItemColorPicker" class="block text-xs font-bold text-slate-800 mb-1">لون الوسم / العنوان</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="singleItemColorPicker"
+              type="color"
+              value="#7c3aed"
+              class="h-10 w-14 rounded-lg border border-slate-300 cursor-pointer bg-white"
+            />
+            <button
+              type="button"
+              id="resetSingleItemColorBtn"
+              class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+            >
+              تلقائي
+            </button>
+          </div>
+          <p id="singleItemBodyLockHint" class="hidden text-[11px] font-bold text-slate-600 mt-1">
+            فقرات المتن تبقى دائماً #000000 وبدون تسطير (وتسمية Exemple تستخدم لونها الخاص).
+          </p>
+        </div>
+      </div>
+
+      <!-- Canvas Shape Cropping & Trimming Box (No titles or labels on shapes) -->
+      <div id="singleShapeTrimBox" class="hidden space-y-2 pt-2 border-t border-slate-200">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-900">قص / تهذيب الشكل الهندسي (اسحب لتحديد الجزء):</span>
+          <button
+            type="button"
+            id="confirmSingleShapeTrimBtn"
+            class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold"
+          >
+            اعتماد القص
+          </button>
+        </div>
+        <div class="rounded-2xl overflow-hidden border border-slate-300 bg-white">
+          <canvas id="shapeTrimCanvas" width="460" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button
+          type="button"
+          id="cancelSingleItemModalBtn"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          id="saveSingleItemModalBtn"
+          class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold"
+        >
+          حفظ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print / PDF Output Container -->
+  <div id="printAllSlidesContainer" class="hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GEMINI_MODEL = 'gemini-3-flash-preview';
+      const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+      const API_KEY_STORAGE_KEY = 'gemini_api_key';
+      const BATCH_SIZE = 5;
+      const ALLOWED_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp']);
+      const ALLOWED_IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
+      const PDF_EXT = /\.pdf$/i;
+
+      const MODEL_OPTIONS = [
+        {
+          id: 'modele_1',
+          title: 'Modèle 1',
+          subtitle: 'حبر أحادي ورموز رياضية (π, x², √, a/b, ∫)',
+        },
+        {
+          id: 'modele_2',
+          title: 'Modèle 2',
+          subtitle: 'أزرق ملكي (#143668) وذهبي هندسي (#c8963e)',
+        },
+        {
+          id: 'modele_3',
+          title: 'Modèle 3',
+          subtitle: 'أخضر زمردي (#1f613b) وذهبي نباتي (#c49a3c)',
+        },
+        {
+          id: 'modele_4',
+          title: 'Modèle 4',
+          subtitle: 'بنفسجي داكن (#33215b) ومرجاني (#d97b54) وأدوات هندسة',
+        },
+      ];
+
+      // Independent color definitions for all pedagogical tags and headings
+      const TAG_COLOR_DEFINITIONS = [
+        { key: 'propriete', label: 'Propriété', defaultColor: '#7c3aed' },
+        { key: 'regle', label: 'Règle', defaultColor: '#4f46e5' },
+        { key: 'definition', label: 'Définition', defaultColor: '#2563eb' },
+        { key: 'remarque', label: 'Remarque', defaultColor: '#d97706' },
+        { key: 'exemple', label: 'Exemple', defaultColor: '#059669' },
+        { key: 'cas_particulier', label: 'Cas particulier', defaultColor: '#0d9488' },
+        { key: 'exercice_application', label: "Exercice d'application", defaultColor: '#db2777' },
+        { key: 'application', label: 'Application', defaultColor: '#0284c7' },
+        { key: 'activite', label: 'Activité', defaultColor: '#e11d48' },
+        { key: 'heading_main', label: 'عنوان رئيسي (I, II...)', defaultColor: '#143668' },
+        { key: 'heading_sub', label: 'عنوان فرعي (a, b...)', defaultColor: '#1f613b' },
+      ];
+
+      function createDefaultTagColors() {
+        const obj = {};
+        TAG_COLOR_DEFINITIONS.forEach((t) => {
+          obj[t.key] = t.defaultColor;
+        });
+        return obj;
+      }
+
+      // ==================== ILLUSTRATED MATHEMATICAL BORDER FRAMES (MODÈLE 1..4) ====================
+      function createMathBorderSvg(modelId) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 1200 760');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.classList.add('math-border-layer');
+        svg.setAttribute('aria-hidden', 'true');
+
+        function addText(x, y, content, opts = {}) {
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          el.setAttribute('x', String(x));
+          el.setAttribute('y', String(y));
+          el.setAttribute('fill', opts.fill || '#111827');
+          el.setAttribute('font-size', String(opts.size || 24));
+          el.setAttribute('font-weight', opts.weight || '700');
+          el.setAttribute('font-family', opts.family || 'Georgia, "Times New Roman", serif');
+          if (opts.anchor) el.setAttribute('text-anchor', opts.anchor);
+          if (opts.opacity) el.setAttribute('opacity', String(opts.opacity));
+          el.textContent = content;
+          svg.appendChild(el);
+          return el;
+        }
+
+        function addEl(tag, attrs = {}) {
+          const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, String(v));
+          }
+          svg.appendChild(el);
+          return el;
+        }
+
+        if (modelId === 'modele_1') {
+          addEl('rect', {
+            x: 28,
+            y: 26,
+            width: 1144,
+            height: 708,
+            rx: 20,
+            fill: 'none',
+            stroke: '#111827',
+            'stroke-width': 2.2,
+            opacity: 0.72,
+          });
+          addEl('rect', {
+            x: 38,
+            y: 36,
+            width: 1124,
+            height: 688,
+            rx: 15,
+            fill: 'none',
+            stroke: '#374151',
+            'stroke-width': 1.1,
+            'stroke-dasharray': '8 5',
+            opacity: 0.55,
+          });
+
+          for (const [cx, cy, dx, dy] of [
+            [48, 46, 1, 1],
+            [1152, 46, -1, 1],
+            [48, 714, 1, -1],
+            [1152, 714, -1, -1],
+          ]) {
+            addEl('path', {
+              d: `M ${cx} ${cy + dy * 46} Q ${cx} ${cy}, ${cx + dx * 46} ${cy}`,
+              fill: 'none',
+              stroke: '#111827',
+              'stroke-width': 2.2,
+              opacity: 0.75,
+            });
+            addEl('circle', {
+              cx: cx + dx * 16,
+              cy: cy + dy * 16,
+              r: 6,
+              fill: 'none',
+              stroke: '#111827',
+              'stroke-width': 1.5,
+              opacity: 0.7,
+            });
+            addEl('circle', {
+              cx: cx + dx * 16,
+              cy: cy + dy * 16,
+              r: 2.2,
+              fill: '#111827',
+              opacity: 0.75,
+            });
+          }
+
+          addText(125, 62, 'π', { size: 30, fill: '#111827', opacity: 0.86 });
+          addText(265, 60, 'x²', { size: 25, fill: '#111827', opacity: 0.82 });
+          addText(415, 61, '√', { size: 27, fill: '#111827', opacity: 0.82 });
+          addText(600, 58, 'f(x) = 2x + 1', { size: 21, fill: '#1f2937', anchor: 'middle', opacity: 0.78 });
+          addText(835, 61, 'a / b', { size: 22, fill: '#111827', opacity: 0.82 });
+          addText(1025, 63, '∫', { size: 32, fill: '#111827', opacity: 0.84 });
+
+          addText(125, 722, '√', { size: 27, fill: '#111827', opacity: 0.82 });
+          addText(265, 722, '+ × ÷ −', { size: 22, fill: '#1f2937', opacity: 0.8 });
+          addText(600, 724, 'f(x) = 2x + 1', { size: 21, fill: '#1f2937', anchor: 'middle', opacity: 0.78 });
+          addText(845, 722, 'a / b', { size: 22, fill: '#111827', opacity: 0.82 });
+          addText(1030, 724, '∫', { size: 32, fill: '#111827', opacity: 0.84 });
+
+          for (const yPos of [185, 385, 585]) {
+            addText(14, yPos, 'π', { size: 22, fill: '#111827', opacity: 0.75 });
+            addText(1166, yPos, 'a/b', { size: 19, fill: '#111827', opacity: 0.75 });
+          }
+          return svg;
+        }
+
+        if (modelId === 'modele_2') {
+          const navy = '#143668';
+          const gold = '#c8963e';
+
+          addEl('rect', {
+            x: 28,
+            y: 26,
+            width: 1144,
+            height: 708,
+            rx: 16,
+            fill: 'none',
+            stroke: navy,
+            'stroke-width': 2.6,
+            opacity: 0.85,
+          });
+          addEl('rect', {
+            x: 39,
+            y: 37,
+            width: 1122,
+            height: 686,
+            rx: 12,
+            fill: 'none',
+            stroke: gold,
+            'stroke-width': 1.9,
+            opacity: 0.88,
+          });
+
+          for (const [cx, cy, dx, dy] of [
+            [42, 40, 1, 1],
+            [1158, 40, -1, 1],
+            [42, 720, 1, -1],
+            [1158, 720, -1, -1],
+          ]) {
+            addEl('polygon', {
+              points: `${cx},${cy - 15} ${cx + 15},${cy} ${cx},${cy + 15} ${cx - 15},${cy}`,
+              fill: '#fef3c7',
+              stroke: navy,
+              'stroke-width': 2.2,
+            });
+            addEl('polygon', {
+              points: `${cx + dx * 24},${cy} ${cx + dx * 42},${cy - dy * 9} ${cx + dx * 42},${cy + dy * 9}`,
+              fill: gold,
+              opacity: 0.85,
+            });
+            addEl('polygon', {
+              points: `${cx},${cy + dy * 24} ${cx - dx * 9},${cy + dy * 42} ${cx + dx * 9},${cy + dy * 42}`,
+              fill: navy,
+              opacity: 0.85,
+            });
+          }
+
+          addText(120, 62, 'x²', { size: 24, fill: navy, opacity: 0.9 });
+          addText(325, 60, 'f(x) = 2x + 1', { size: 20, fill: navy, opacity: 0.86 });
+          addText(600, 60, 'sin(θ)', { size: 22, fill: gold, anchor: 'middle', opacity: 0.92 });
+          addText(885, 61, 'π', { size: 27, fill: gold, opacity: 0.92 });
+          addText(1050, 61, '3/4', { size: 20, fill: navy, opacity: 0.9 });
+
+          addText(120, 722, 'π', { size: 27, fill: gold, opacity: 0.92 });
+          addText(330, 722, 'f(x) = 2x + 1', { size: 20, fill: navy, opacity: 0.86 });
+          addText(600, 723, '1/2', { size: 21, fill: gold, anchor: 'middle', opacity: 0.92 });
+          addText(845, 722, 'sin(θ)', { size: 20, fill: navy, opacity: 0.86 });
+          addText(1045, 723, '√', { size: 25, fill: gold, opacity: 0.92 });
+
+          for (const yPos of [190, 390, 575]) {
+            addText(10, yPos, '3/4', { size: 17, fill: navy, opacity: 0.85 });
+            addText(1165, yPos, 'π', { size: 22, fill: gold, opacity: 0.88 });
+          }
+          return svg;
+        }
+
+        if (modelId === 'modele_3') {
+          const emerald = '#1f613b';
+          const gold = '#c49a3c';
+
+          addEl('rect', {
+            x: 28,
+            y: 26,
+            width: 1144,
+            height: 708,
+            rx: 20,
+            fill: 'none',
+            stroke: emerald,
+            'stroke-width': 2.2,
+            opacity: 0.82,
+          });
+          addEl('rect', {
+            x: 39,
+            y: 37,
+            width: 1122,
+            height: 686,
+            rx: 16,
+            fill: 'none',
+            stroke: gold,
+            'stroke-width': 1.5,
+            opacity: 0.8,
+          });
+
+          const corners = [
+            { x: 48, y: 46, dx: 1, dy: 1 },
+            { x: 1152, y: 46, dx: -1, dy: 1 },
+            { x: 48, y: 714, dx: 1, dy: -1 },
+            { x: 1152, y: 714, dx: -1, dy: -1 },
+          ];
+          corners.forEach(({ x, y, dx, dy }) => {
+            addEl('path', {
+              d: `M ${x} ${y} Q ${x + dx * 52} ${y + dy * 10}, ${x + dx * 92} ${y + dy * 46}`,
+              fill: 'none',
+              stroke: emerald,
+              'stroke-width': 2.3,
+              opacity: 0.82,
+            });
+            addEl('path', {
+              d: `M ${x} ${y} Q ${x + dx * 12} ${y + dy * 52}, ${x + dx * 42} ${y + dy * 92}`,
+              fill: 'none',
+              stroke: gold,
+              'stroke-width': 1.8,
+              opacity: 0.8,
+            });
+            addEl('ellipse', {
+              cx: x + dx * 36,
+              cy: y + dy * 18,
+              rx: 13,
+              ry: 5.5,
+              fill: emerald,
+              opacity: 0.34,
+            });
+            addEl('ellipse', {
+              cx: x + dx * 64,
+              cy: y + dy * 32,
+              rx: 12,
+              ry: 5,
+              fill: gold,
+              opacity: 0.38,
+            });
+          });
+
+          addText(170, 60, 'π', { size: 26, fill: emerald, opacity: 0.88 });
+          addText(600, 59, 'x² • √ • ∫', { size: 21, fill: emerald, anchor: 'middle', opacity: 0.84 });
+          addText(1015, 60, '∫', { size: 29, fill: emerald, opacity: 0.88 });
+
+          addText(170, 722, 'x²', { size: 23, fill: emerald, opacity: 0.88 });
+          addText(600, 722, 'π • x² • √', { size: 21, fill: gold, anchor: 'middle', opacity: 0.88 });
+          addText(1015, 722, 'π', { size: 26, fill: emerald, opacity: 0.88 });
+
+          for (const yPos of [195, 390, 575]) {
+            addText(12, yPos, '√', { size: 20, fill: emerald, opacity: 0.8 });
+            addText(1168, yPos, 'x²', { size: 19, fill: gold, opacity: 0.82 });
+          }
+          return svg;
+        }
+
+        const indigo = '#33215b';
+        const coral = '#d97b54';
+
+        addEl('rect', {
+          x: 28,
+          y: 26,
+          width: 1144,
+          height: 708,
+          rx: 18,
+          fill: 'none',
+          stroke: indigo,
+          'stroke-width': 2.4,
+          opacity: 0.84,
+        });
+        addEl('rect', {
+          x: 39,
+          y: 37,
+          width: 1122,
+          height: 686,
+          rx: 14,
+          fill: 'none',
+          stroke: coral,
+          'stroke-width': 1.6,
+          opacity: 0.8,
+        });
+
+        addEl('path', {
+          d: 'M 44 122 A 78 78 0 0 1 122 44',
+          fill: 'none',
+          stroke: coral,
+          'stroke-width': 2.4,
+          opacity: 0.82,
+        });
+        addEl('line', { x1: 44, y1: 122, x2: 122, y2: 122, stroke: indigo, 'stroke-width': 1.8, opacity: 0.75 });
+        addEl('polygon', {
+          points: '1156,44 1156,118 1082,44',
+          fill: 'none',
+          stroke: indigo,
+          'stroke-width': 2.2,
+          opacity: 0.78,
+        });
+        addEl('polygon', {
+          points: '44,716 118,716 44,642',
+          fill: 'none',
+          stroke: indigo,
+          'stroke-width': 2.2,
+          opacity: 0.78,
+        });
+        addEl('path', {
+          d: 'M 1078 716 A 78 78 0 0 1 1156 638',
+          fill: 'none',
+          stroke: coral,
+          'stroke-width': 2.4,
+          opacity: 0.82,
+        });
+
+        addText(175, 60, '30° / 60°', { size: 19, fill: coral, opacity: 0.9 });
+        addText(600, 59, 'f(x) = mx + b', { size: 21, fill: indigo, anchor: 'middle', opacity: 0.88 });
+        addText(1000, 60, 'Δ = b² − 4ac', { size: 19, fill: coral, opacity: 0.9 });
+
+        addText(175, 722, 'y = f(x)', { size: 20, fill: indigo, opacity: 0.88 });
+        addText(600, 722, 'Δ = b² − 4ac', { size: 20, fill: coral, anchor: 'middle', opacity: 0.9 });
+        addText(1005, 722, '30° / 60°', { size: 19, fill: indigo, opacity: 0.88 });
+
+        for (const yPos of [200, 390, 575]) {
+          addText(10, yPos, '60°', { size: 17, fill: coral, opacity: 0.85 });
+          addText(1160, yPos, '30°', { size: 17, fill: indigo, opacity: 0.85 });
+        }
+        return svg;
+      }
+
+      // ==================== GEOMETRIC DIAGRAM FOR SAMPLE LESSON (NO CAPTION/TITLE ATTACHED) ====================
+      function createSegmentBisectorDataUrl() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 460;
+        canvas.height = 230;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const ax = 82, ay = 148;
+        const bx = 378, by = 124;
+        const mx = (ax + bx) / 2;
+        const my = (ay + by) / 2;
+
+        const dx = bx - ax;
+        const dy = by - ay;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const px = -uy;
+        const py = ux;
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mx - px * 95, my - py * 95);
+        ctx.lineTo(mx + px * 95, my + py * 95);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
+        const rSize = 13;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(mx + ux * rSize, my + uy * rSize);
+        ctx.lineTo(mx + ux * rSize + px * rSize, my + uy * rSize + py * rSize);
+        ctx.lineTo(mx + px * rSize, my + py * rSize);
+        ctx.stroke();
+
+        function drawDoubleTick(cx, cy) {
+          ctx.save();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2.2;
+          for (const offset of [-3.5, 3.5]) {
+            const tx = cx + ux * offset;
+            const ty = cy + uy * offset;
+            ctx.beginPath();
+            ctx.moveTo(tx - px * 7.5, ty - py * 7.5);
+            ctx.lineTo(tx + px * 7.5, ty + py * 7.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        drawDoubleTick((ax + mx) / 2, (ay + my) / 2);
+        drawDoubleTick((mx + bx) / 2, (my + by) / 2);
+
+        ctx.fillStyle = '#0f172a';
+        for (const [ptx, pty] of [[ax, ay], [bx, by]]) {
+          ctx.beginPath();
+          ctx.arc(ptx, pty, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillStyle = '#000000';
+        ctx.fillText('A', ax - 24, ay - 6);
+        ctx.fillText('B', bx + 10, by - 6);
+        ctx.fillText('(Δ)', mx + px * 92 + 10, my + py * 92 + 6);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      let cachedBisectorDiagramUrl = null;
+      function getBisectorDiagramUrl() {
+        if (!cachedBisectorDiagramUrl) {
+          cachedBisectorDiagramUrl = createSegmentBisectorDataUrl();
+        }
+        return cachedBisectorDiagramUrl;
+      }
+
+      function createSampleLessonItems() {
+        return [
+          {
+            id: 's-1',
+            kind: 'heading_roman',
+            tagKey: 'heading_main',
+            text: "I) – Médiatrices d'un triangle.",
+            color: null,
+          },
+          {
+            id: 's-2',
+            kind: 'heading_sub',
+            tagKey: 'heading_sub',
+            text: "a) – Médiatrice d'un segment.",
+            color: null,
+          },
+          {
+            id: 's-3',
+            kind: 'category_header',
+            tagKey: 'definition',
+            text: 'Définition',
+            color: null,
+          },
+          {
+            id: 's-4',
+            kind: 'paragraph',
+            tagKey: null,
+            text: "La médiatrice d'un segment est la droite perpendiculaire à ce segment en son milieu.",
+            color: null,
+          },
+          {
+            id: 's-5',
+            kind: 'shape',
+            tagKey: null,
+            text: '',
+            imageUrl: getBisectorDiagramUrl(),
+            color: null,
+          },
+          {
+            id: 's-6',
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'Exemple : La droite (Δ) est la médiatrice du segment [AB].',
+            color: null,
+          },
+          {
+            id: 's-7',
+            kind: 'category_header',
+            tagKey: 'propriete',
+            text: 'Propriété',
+            color: null,
+          },
+          {
+            id: 's-8',
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'Les médiatrices d’un triangle se coupent en un seul point, appelé centre du cercle circonscrit au triangle.',
+            color: null,
+          },
+          {
+            id: 's-9',
+            kind: 'heading_roman',
+            tagKey: 'heading_main',
+            text: "II) – Hauteurs d'un triangle.",
+            color: null,
+          },
+          {
+            id: 's-10',
+            kind: 'category_header',
+            tagKey: 'definition',
+            text: 'Définition',
+            color: null,
+          },
+          {
+            id: 's-11',
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'Dans un triangle, une hauteur est une droite passant par un sommet et perpendiculaire au côté opposé.',
+            color: null,
+          },
+          {
+            id: 's-12',
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'Exemple : Dans un triangle ABC, la droite passant par A et perpendiculaire à (BC) est une hauteur.',
+            color: null,
+          },
+        ];
+      }
+
+      // ==================== APPLICATION STATE ====================
+      const appState = {
+        screen: 'analyse', // 'analyse' | 'pptx'
+        apiKey: '',
+        lessonTitle: "Médiatrices d'un triangle & Hauteurs d'un triangle",
+        uploadedFiles: [],
+        extractedItems: createSampleLessonItems(),
+        slides: [],
+        activeSlideIndex: 0,
+        template: 'modele_1',
+        pendingGalleryTemplate: 'modele_1',
+        tagColors: createDefaultTagColors(),
+        screenOneTableOpen: false,
+        modifierOpen: false,
+        presentationModeOpen: false,
+        editingItemId: null,
+      };
+
+      // ==================== TOAST & STATUS HELPERS ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const bar = document.getElementById('globalToastBar');
+        const txt = document.getElementById('globalToastText');
+        if (!bar || !txt) return;
+        txt.textContent = msg;
+        bar.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          bar.classList.add('hidden');
+        }, 4200);
+      }
+
+      function setAnalyseStatus(msg, pct) {
+        const txt = document.getElementById('analyseStatusText');
+        const wrap = document.getElementById('analyseProgressWrap');
+        const bar = document.getElementById('analyseProgressBar');
+        if (txt) txt.textContent = msg;
+        if (wrap && bar) {
+          if (typeof pct === 'number') {
+            wrap.classList.remove('hidden');
+            bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+          } else {
+            wrap.classList.add('hidden');
+          }
+        }
+      }
+
+      // ==================== API KEY STORAGE ====================
+      function loadStoredApiKey() {
+        let saved = '';
+        try {
+          saved = (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+        } catch (_e) {
+          saved = '';
+        }
+        appState.apiKey = saved;
+        const inp = document.getElementById('geminiApiKeyInput');
+        const tag = document.getElementById('apiKeyStatusTag');
+        if (inp) inp.value = saved;
+        if (tag) {
+          tag.textContent = saved ? 'محفوظ' : 'غير محفوظ';
+          tag.className = saved
+            ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+            : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
+        }
+      }
+
+      function saveStoredApiKey(val) {
+        const clean = (val || '').trim();
+        appState.apiKey = clean;
+        try {
+          if (clean) localStorage.setItem(API_KEY_STORAGE_KEY, clean);
+          else localStorage.removeItem(API_KEY_STORAGE_KEY);
+        } catch (_e) {}
+        loadStoredApiKey();
+      }
+
+      // ==================== TEXT, TAG & STANDALONE NUMBER FILTERING ====================
+      function cleanSpaces(str) {
+        if (!str) return '';
+        return str.replace(/\u00a0/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      }
+
+      function isLatinDominant(text) {
+        if (!text) return false;
+        const lat = (text.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+        const ar = (text.match(/[\u0600-\u06FF]/g) || []).length;
+        return lat >= ar;
+      }
+
+      function isStandaloneStrayNumber(text) {
+        const t = cleanSpaces(text || '');
+        if (!t) return false;
+        return /^(?:[\(\[]?\d{1,3}[\)\.]?|[\u0660-\u0669]{1,3})$/.test(t);
+      }
+
+      function stripTrailingStandaloneNumber(headerText) {
+        return cleanSpaces((headerText || '').replace(/\s+[:：\-\.]?\s*\d{1,3}\s*$/, '')).replace(/[:：]+$/, '').trim();
+      }
+
+      function detectTagKey(text) {
+        const t = cleanSpaces(text || '').toLowerCase();
+        if (/^(?:propri[ée]t[ée]s?|خاصية)/.test(t)) return 'propriete';
+        if (/^(?:r[èe]gles?|قاعدة)/.test(t)) return 'regle';
+        if (/^(?:d[ée]finitions?|تعريف)/.test(t)) return 'definition';
+        if (/^(?:remarques?|ملاحظة)/.test(t)) return 'remarque';
+        if (/^(?:exemples?|مثال)/.test(t)) return 'exemple';
+        if (/^(?:cas\s+parti[cq]uliers?|حالة\s+خاصة)/.test(t)) return 'cas_particulier';
+        if (/^(?:exercices?\s+d['’]application)/.test(t)) return 'exercice_application';
+        if (/^(?:applications?|تطبيق|تمرين)/.test(t)) return 'application';
+        if (/^(?:activit[ée]s?|نشاط)/.test(t)) return 'activite';
+        return 'definition';
+      }
+
+      function parseExempleLabelAndBody(text) {
+        const t = cleanSpaces(text || '');
+        const m = t.match(/^((?:exemples?|مثال)\s*[:：\-\.]?)\s*(.*)$/i);
+        if (!m) return null;
+        const body = cleanSpaces((m[2] || '').replace(/^\d{1,3}\s*[:：\-\.]\s*/, ''));
+        return {
+          label: cleanSpaces(m[1]).replace(/[:：]+$/, '') || 'Exemple',
+          body,
+        };
+      }
+
+      function isExempleBlock(text) {
+        return Boolean(parseExempleLabelAndBody(text));
+      }
+
+      function resolveTagColor(item) {
+        if (item.color && /^#[0-9a-fA-F]{6}$/.test(item.color)) return item.color;
+        if (item.kind === 'heading_roman') return appState.tagColors.heading_main || '#143668';
+        if (item.kind === 'heading_sub') return appState.tagColors.heading_sub || '#1f613b';
+        if (item.kind === 'category_header') {
+          const key = item.tagKey || detectTagKey(item.text);
+          return appState.tagColors[key] || '#7c3aed';
+        }
+        if (isExempleBlock(item.text)) {
+          return appState.tagColors.exemple || '#059669';
+        }
+        return '#000000';
+      }
+
+      function normalizeExtractedLine(rawKind, rawText, prevWasHeadingOrHeader) {
+        let text = cleanSpaces(rawText || '');
+        if (!text) return { items: [], endedWithHeading: false };
+
+        if (isStandaloneStrayNumber(text) && prevWasHeadingOrHeader) {
+          return { items: [], endedWithHeading: prevWasHeadingOrHeader };
+        }
+
+        const k = (rawKind || '').toString().trim().toLowerCase();
+
+        // "Exemple" is never a structural section header; kept as paragraph so badge is colored and body is #000000
+        if (k === 'exemple' || k === 'example' || isExempleBlock(text)) {
+          return {
+            items: [{ kind: 'paragraph', tagKey: null, text }],
+            endedWithHeading: false,
+          };
+        }
+
+        if (
+          k === 'heading_roman' ||
+          /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)(?=[.\s\):\-–—]|$)/.test(text)
+        ) {
+          return {
+            items: [{ kind: 'heading_roman', tagKey: 'heading_main', text }],
+            endedWithHeading: true,
+          };
+        }
+
+        if (k === 'heading_sub' || /^[a-zA-Z]\s*[\)\.\-–—]/.test(text)) {
+          return {
+            items: [{ kind: 'heading_sub', tagKey: 'heading_sub', text }],
+            endedWithHeading: true,
+          };
+        }
+
+        const tagMatch = text.match(
+          /^((?:propri[ée]t[ée](?:s)?|r[èe]gle(?:s)?|d[ée]finition(?:s)?|remarque(?:s)?|exemple(?:s)?|cas\s+parti[cq]ulier(?:s)?|exercice\s+d['’]application|exercices\s+d['’]application|application(?:s)?|activit[ée](?:s)?|تعريف|خاصية|ملاحظة|قاعدة|مثال|حالة\s+خاصة|تطبيق|تمرين|نشاط))(?:\s*\d{1,3})?\s*[:：\-\.]?\s*(.*)$/i
+        );
+
+        if (tagMatch) {
+          const cleanTagLabel = stripTrailingStandaloneNumber(tagMatch[1]);
+          let remainder = cleanSpaces(tagMatch[2] || '');
+          remainder = cleanSpaces(remainder.replace(/^\d{1,3}(?=\s+[A-Za-zÀ-ÿ\u0600-\u06FF])/, ''));
+
+          if (isExempleBlock(cleanTagLabel)) {
+            const combined = remainder ? `${cleanTagLabel} : ${remainder}` : cleanTagLabel;
+            return {
+              items: [{ kind: 'paragraph', tagKey: null, text: combined }],
+              endedWithHeading: false,
+            };
+          }
+
+          const tKey = detectTagKey(cleanTagLabel);
+          const out = [{ kind: 'category_header', tagKey: tKey, text: cleanTagLabel }];
+          if (remainder && !isStandaloneStrayNumber(remainder)) {
+            out.push({ kind: 'paragraph', tagKey: null, text: remainder });
+            return { items: out, endedWithHeading: false };
+          }
+          return { items: out, endedWithHeading: true };
+        }
+
+        return {
+          items: [{ kind: 'paragraph', tagKey: null, text }],
+          endedWithHeading: false,
+        };
+      }
+
+      // ==================== FILE LOADING & PADDED CANVAS CROPPING ====================
+      function isAcceptedFile(file) {
+        if (!file) return false;
+        const mime = (file.type || '').toLowerCase();
+        if (ALLOWED_IMAGE_MIMES.has(mime) || mime === 'application/pdf') return true;
+        return ALLOWED_IMAGE_EXT.test(file.name || '') || PDF_EXT.test(file.name || '');
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('تعذّر قراءة الملف.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadImageFromSrc(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('تعذّر تحميل الصورة.'));
+          img.src = src;
+        });
+      }
+
+      function cropCanvasWithPadding(imgEl, box2d, padRatio) {
+        if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return null;
+        if (!Array.isArray(box2d) || box2d.length !== 4) return null;
+
+        let [ymin, xmin, ymax, xmax] = box2d.map((n) => Number(n));
+        if ([ymin, xmin, ymax, xmax].some((n) => Number.isNaN(n))) return null;
+
+        if (Math.max(Math.abs(ymin), Math.abs(xmin), Math.abs(ymax), Math.abs(xmax)) <= 1) {
+          ymin *= 1000;
+          xmin *= 1000;
+          ymax *= 1000;
+          xmax *= 1000;
+        }
+
+        const top = Math.min(ymin, ymax);
+        const left = Math.min(xmin, xmax);
+        const bottom = Math.max(ymin, ymax);
+        const right = Math.max(xmin, xmax);
+
+        const wNorm = Math.max(12, right - left);
+        const hNorm = Math.max(12, bottom - top);
+        const ratio = typeof padRatio === 'number' ? padRatio : 0.08;
+        const padX = Math.max(14, Math.round(wNorm * ratio));
+        const padY = Math.max(14, Math.round(hNorm * ratio));
+
+        const ny0 = Math.max(0, Math.min(1000, top - padY));
+        const nx0 = Math.max(0, Math.min(1000, left - padX));
+        const ny1 = Math.max(0, Math.min(1000, bottom + padY));
+        const nx1 = Math.max(0, Math.min(1000, right + padX));
+
+        const natW = imgEl.naturalWidth;
+        const natH = imgEl.naturalHeight;
+
+        const sx = Math.floor((nx0 / 1000) * natW);
+        const sy = Math.floor((ny0 / 1000) * natH);
+        const sw = Math.min(natW - sx, Math.ceil(((nx1 - nx0) / 1000) * natW));
+        const sh = Math.min(natH - sy, Math.ceil(((ny1 - ny0) / 1000) * natH));
+        if (sw <= 10 || sh <= 10) return null;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = sw;
+        canvas.height = sh;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sw, sh);
+        ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, sw, sh);
+        return canvas.toDataURL('image/png');
+      }
+
+      async function handleIncomingFiles(fileList) {
+        const list = Array.from(fileList || []).filter(isAcceptedFile);
+        if (!list.length) {
+          showToast('يرجى اختيار صور (PNG, JPG, WEBP) أو ملف PDF.');
+          return;
+        }
+
+        let addedCount = 0;
+        for (const f of list) {
+          try {
+            const dataUrl = await readFileAsDataUrl(f);
+            const isPdf = (f.type || '').toLowerCase() === 'application/pdf' || PDF_EXT.test(f.name || '');
+            let mimeType = (f.type || '').toLowerCase();
+            if (!mimeType && !isPdf) {
+              if (/\.jpe?g$/i.test(f.name || '')) mimeType = 'image/jpeg';
+              else if (/\.webp$/i.test(f.name || '')) mimeType = 'image/webp';
+              else mimeType = 'image/png';
+            }
+            if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
+
+            let imgElement = null;
+            if (!isPdf) {
+              imgElement = await loadImageFromSrc(dataUrl);
+            }
+
+            appState.uploadedFiles.push({
+              id: 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              name: f.name || (isPdf ? 'document.pdf' : 'image.png'),
+              mimeType: isPdf ? 'application/pdf' : mimeType,
+              dataUrl,
+              imgElement,
+              isPdf,
+            });
+            addedCount++;
+          } catch (_e) {}
+        }
+
+        if (addedCount > 0) {
+          renderAttachedFilesList();
+          setAnalyseStatus(`تم إرفاق ${addedCount} ملف (الإجمالي: ${appState.uploadedFiles.length}). اضغط «تحليل / Analyse».`);
+        }
+      }
+
+      // ==================== RESILIENT PARSER + GEMINI / BATCH EXTRACTION ====================
+      function parseBlocksResilient(rawText) {
+        if (!rawText || typeof rawText !== 'string') return [];
+
+        let cleaned = rawText
+          .replace(/^\s*```(?:json|JSON)?\s*\r?\n?/gm, '')
+          .replace(/\r?\n?\s*```\s*$/gm, '')
+          .trim();
+
+        const firstObj = cleaned.indexOf('{');
+        const firstArr = cleaned.indexOf('[');
+        let start = -1;
+        if (firstObj !== -1 && firstArr !== -1) start = Math.min(firstObj, firstArr);
+        else start = Math.max(firstObj, firstArr);
+        if (start > 0) cleaned = cleaned.slice(start);
+
+        const lastObj = cleaned.lastIndexOf('}');
+        const lastArr = cleaned.lastIndexOf(']');
+        const end = Math.max(lastObj, lastArr);
+        if (end !== -1 && end < cleaned.length - 1) cleaned = cleaned.slice(0, end + 1);
+
+        function repairJsonStr(src) {
+          let out = '';
+          let inStr = false;
+          let esc = false;
+          for (let i = 0; i < src.length; i++) {
+            const ch = src[i];
+            const code = ch.charCodeAt(0);
+            if (!inStr) {
+              if (ch === '"') inStr = true;
+              out += ch;
+            } else if (esc) {
+              out += ch;
+              esc = false;
+            } else if (ch === '\\') {
+              out += ch;
+              esc = true;
+            } else if (ch === '"') {
+              let look = i + 1;
+              while (look < src.length && /\s/.test(src[look])) look++;
+              const nxt = src[look] || '';
+              if (nxt === ':' || nxt === ',' || nxt === '}' || nxt === ']' || nxt === '') {
+                inStr = false;
+                out += ch;
+              } else {
+                out += '\\"';
+              }
+            } else if (ch === '\n') out += '\\n';
+            else if (ch === '\r') out += '\\r';
+            else if (ch === '\t') out += '\\t';
+            else if (code < 0x20) out += ' ';
+            else out += ch;
+          }
+          return out.replace(/,\s*([\]}])/g, '$1');
+        }
+
+        const repaired = repairJsonStr(cleaned);
+
+        function pickArray(obj) {
+          if (!obj) return [];
+          if (Array.isArray(obj)) return obj;
+          if (typeof obj === 'object') {
+            if (Array.isArray(obj.blocks)) return obj.blocks;
+            if (Array.isArray(obj.items)) return obj.items;
+            if (Array.isArray(obj.elements)) return obj.elements;
+          }
+          return [];
+        }
+
+        try {
+          const arr = pickArray(JSON.parse(repaired));
+          if (arr.length) return arr;
+        } catch (_e1) {}
+
+        let braces = 0;
+        let brackets = 0;
+        let inStr = false;
+        let esc = false;
+        for (let i = 0; i < repaired.length; i++) {
+          const c = repaired[i];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"') inStr = false;
+          } else {
+            if (c === '"') inStr = true;
+            else if (c === '{') braces++;
+            else if (c === '}') braces = Math.max(0, braces - 1);
+            else if (c === '[') brackets++;
+            else if (c === ']') brackets = Math.max(0, brackets - 1);
+          }
+        }
+        let suffix = inStr ? '"' : '';
+        suffix += ']'.repeat(brackets) + '}'.repeat(braces);
+        if (suffix) {
+          try {
+            const arr = pickArray(JSON.parse(repairJsonStr(repaired + suffix)));
+            if (arr.length) return arr;
+          } catch (_e2) {}
+        }
+
+        const objs = repaired.match(/\{[^{}]*(?:\[[^\]]*\])?[^{}]*\}/g) || [];
+        const recovered = [];
+        for (const m of objs) {
+          try {
+            const parsed = JSON.parse(repairJsonStr(m));
+            if (parsed && (parsed.text || parsed.content || parsed.label || parsed.box_2d || parsed.type)) {
+              recovered.push(parsed);
+            }
+          } catch (_e3) {}
+        }
+        return recovered;
+      }
+
+      function parseLineFallback(rawText) {
+        if (!rawText || typeof rawText !== 'string') return [];
+        const cleaned = rawText
+          .replace(/```(?:json|text|markdown)?/gi, '')
+          .replace(/[{}[\]"]/g, ' ')
+          .replace(/\b(?:blocks|type|kind|category|text|content|label|box_2d)\s*:/gi, ' ');
+        return cleaned
+          .split(/\r?\n+/)
+          .map((l) => cleanSpaces(l.replace(/,\s*$/, '')))
+          .filter((l) => l.length >= 1 && !/^\d+(?:\s*,\s*\d+){1,3}$/.test(l))
+          .map((line) => ({ type: 'paragraph', text: line }));
+      }
+
+      async function extractSingleFileWithGemini(fileObj, apiKey, prevHeadingState) {
+        const match = (fileObj.dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+        if (!match) throw new Error(`تعذّر قراءة بيانات الملف: ${fileObj.name}`);
+        const base64Data = match[2];
+
+        const prompt =
+          'Extract lesson content in strict top-to-bottom reading order.\n' +
+          'CRITICAL RULES:\n' +
+          '1. Ignore standalone stray numbers right after headings (such as a lone "1", "2", or "3" immediately after "Définition", "Propriété", "Remarque", or "Règle").\n' +
+          '2. Emit main Roman headings ("I)", "II)", etc.) as {"type":"heading_roman","text":"..."}.\n' +
+          '3. Emit subheadings ("a)", "b)", "1)", etc.) as {"type":"heading_sub","text":"..."}.\n' +
+          '4. Emit section headers ("Définition", "Propriété", "Règle", "Remarque", "Cas particulier", "Exercice d\'application", "Application", "Activité") cleanly without trailing stray numbers as {"type":"category_header","text":"..."}.\n' +
+          '5. Do NOT treat "Exemple" as a section header; emit "Exemple" items as {"type":"paragraph","text":"..."} along with all body sentences.\n' +
+          '6. For geometric figures/diagrams, emit {"type":"shape","box_2d":[ymin,xmin,ymax,xmax]} (0-1000) with generous padding around marks and labels.\n' +
+          'Return ONLY JSON: {"blocks":[...]}.';
+
+        const resp = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: fileObj.mimeType, data: base64Data } },
+                ],
+              },
+            ],
+            generationConfig: { temperature: 0.1 },
+          }),
+        });
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `خطأ في الاتصال بـ ${GEMINI_MODEL} (${resp.status})`);
+        }
+
+        const rawText =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => (typeof p.text === 'string' ? p.text : ''))
+            .join('\n') || '';
+
+        let blocks = parseBlocksResilient(rawText);
+        if (!Array.isArray(blocks) || !blocks.length) {
+          blocks = parseLineFallback(rawText);
+        }
+
+        const items = [];
+        let headingFlag = Boolean(prevHeadingState);
+
+        for (const blk of blocks) {
+          if (!blk || typeof blk !== 'object') continue;
+          const kind = (blk.type || blk.kind || blk.category || '').toString().trim().toLowerCase();
+          const hasBox = Array.isArray(blk.box_2d) && blk.box_2d.length === 4;
+
+          if (kind === 'shape' || (hasBox && !blk.text && !blk.content)) {
+            if (!fileObj.isPdf && fileObj.imgElement && hasBox) {
+              const cropped = cropCanvasWithPadding(fileObj.imgElement, blk.box_2d, 0.08);
+              if (cropped) {
+                items.push({
+                  id: 'shp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                  kind: 'shape',
+                  tagKey: null,
+                  text: '',
+                  imageUrl: cropped,
+                  color: null,
+                });
+                headingFlag = false;
+              }
+            }
+          } else {
+            const rawBlock = cleanSpaces(blk.text || blk.content || blk.label || '');
+            if (!rawBlock) continue;
+            const lines = rawBlock.split(/\r?\n+/).map(cleanSpaces).filter(Boolean);
+            for (const line of lines) {
+              const norm = normalizeExtractedLine(kind, line, headingFlag);
+              headingFlag = norm.endedWithHeading;
+              for (const nItem of norm.items) {
+                items.push({
+                  id: 'itm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                  kind: nItem.kind,
+                  tagKey: nItem.tagKey,
+                  text: nItem.text,
+                  color: null,
+                });
+              }
+            }
+          }
+        }
+
+        return { items, endedWithHeading: headingFlag };
+      }
+
+      // ==================== SEQUENTIAL NON-ISOLATED SLIDE BUILDER ====================
+      function buildSequentialSlides(itemsList) {
+        if (!Array.isArray(itemsList) || !itemsList.length) {
+          return [{ id: 'slide-1', itemIds: [] }];
+        }
+
+        let activeMainId = null;
+        let activeSubId = null;
+        let pendingHeadingIds = [];
+        const usedIds = new Set();
+        const resultSlides = [];
+        let activeSlide = null;
+
+        function ensureSlide() {
+          const sl = {
+            id: 'slide-' + Date.now() + '-' + (resultSlides.length + 1) + '-' + Math.random().toString(36).slice(2, 5),
+            itemIds: [],
+          };
+          resultSlides.push(sl);
+          activeSlide = sl;
+          return sl;
+        }
+
+        function pushUnique(sl, id) {
+          if (!sl || !id || usedIds.has(id)) return;
+          usedIds.add(id);
+          sl.itemIds.push(id);
+        }
+
+        for (const item of itemsList) {
+          // "Exemple" is never a section header and never breaks into a new slide
+          const isSectionHeader = item.kind === 'category_header' && !isExempleBlock(item.text);
+
+          if (item.kind === 'heading_roman') {
+            activeMainId = item.id;
+            activeSubId = null;
+            pendingHeadingIds = [];
+            if (!usedIds.has(item.id)) {
+              pendingHeadingIds.push(item.id);
+            }
+          } else if (item.kind === 'heading_sub') {
+            activeSubId = item.id;
+            pendingHeadingIds = [];
+            if (activeMainId && !usedIds.has(activeMainId)) {
+              pendingHeadingIds.push(activeMainId);
+            }
+            if (!usedIds.has(item.id)) {
+              pendingHeadingIds.push(item.id);
+            }
+          } else if (isSectionHeader) {
+            const sl = ensureSlide();
+            if (activeMainId && !usedIds.has(activeMainId)) {
+              pushUnique(sl, activeMainId);
+            }
+            if (activeSubId && !usedIds.has(activeSubId)) {
+              pushUnique(sl, activeSubId);
+            }
+            for (const pid of pendingHeadingIds) {
+              if (!usedIds.has(pid)) pushUnique(sl, pid);
+            }
+            pendingHeadingIds = [];
+            pushUnique(sl, item.id);
+          } else {
+            if (!activeSlide) {
+              ensureSlide();
+              if (activeMainId && !usedIds.has(activeMainId)) {
+                pushUnique(activeSlide, activeMainId);
+              }
+              if (activeSubId && !usedIds.has(activeSubId)) {
+                pushUnique(activeSlide, activeSubId);
+              }
+              for (const pid of pendingHeadingIds) {
+                if (!usedIds.has(pid)) pushUnique(activeSlide, pid);
+              }
+              pendingHeadingIds = [];
+            }
+            pushUnique(activeSlide, item.id);
+          }
+        }
+
+        if (pendingHeadingIds.length > 0 && resultSlides.length > 0) {
+          const tailSlide = resultSlides[resultSlides.length - 1];
+          for (const pid of pendingHeadingIds) {
+            pushUnique(tailSlide, pid);
+          }
+        }
+
+        const nonEmpty = resultSlides.filter((s) => s.itemIds.length > 0);
+        return nonEmpty.length ? nonEmpty : [{ id: 'slide-1', itemIds: [] }];
+      }
+
+      function buildLocalFallbackItemsFromFiles(files) {
+        const out = [];
+        files.forEach((f, idx) => {
+          out.push({
+            id: 'loc-h-' + idx + '-' + Date.now(),
+            kind: 'heading_roman',
+            tagKey: 'heading_main',
+            text: `I) – ${cleanSpaces(f.name.replace(/\.(png|jpe?g|webp|pdf)$/i, '')) || 'Partie'}`,
+            color: null,
+          });
+          out.push({
+            id: 'loc-cat-' + idx + '-' + Date.now(),
+            kind: 'category_header',
+            tagKey: 'definition',
+            text: 'Définition',
+            color: null,
+          });
+          if (!f.isPdf && f.dataUrl) {
+            out.push({
+              id: 'loc-shp-' + idx + '-' + Date.now(),
+              kind: 'shape',
+              tagKey: null,
+              text: '',
+              imageUrl: f.dataUrl,
+              color: null,
+            });
+          }
+          out.push({
+            id: 'loc-p-' + idx + '-' + Date.now(),
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'Exemple : Analyse locale hors ligne — يمكنك تعديل النص أو إضافة مفتاح Gemini API لاستخراج تلقائي مفصل.',
+            color: null,
+          });
+        });
+        return out;
+      }
+
+      function sleepMs(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function parseRetryDelaySeconds(errMsg) {
+        if (!errMsg) return 0;
+        const m = String(errMsg).match(/retry\s+in\s+([0-9]+(?:\.[0-9]+)?)\s*s/i);
+        return m ? Math.ceil(parseFloat(m[1])) : 0;
+      }
+
+      function isQuotaOrRateLimitError(err) {
+        const msg = String((err && err.message) || err || '').toLowerCase();
+        return (
+          msg.includes('429') ||
+          msg.includes('quota') ||
+          msg.includes('rate limit') ||
+          msg.includes('resource_exhausted') ||
+          msg.includes('retry in')
+        );
+      }
+
+      function blocksToExtractedItems(blocks, batchFiles, startHeadingFlag) {
+        const items = [];
+        let headingFlag = Boolean(startHeadingFlag);
+
+        for (const blk of blocks) {
+          if (!blk || typeof blk !== 'object') continue;
+          const kind = (blk.type || blk.kind || blk.category || '').toString().trim().toLowerCase();
+          const hasBox = Array.isArray(blk.box_2d) && blk.box_2d.length === 4;
+
+          let pageIdx = typeof blk.page === 'number' ? blk.page - 1 : typeof blk.file_index === 'number' ? blk.file_index : 0;
+          if (Number.isNaN(pageIdx) || pageIdx < 0 || pageIdx >= batchFiles.length) pageIdx = 0;
+          const sourceFile = batchFiles[pageIdx] || batchFiles[0];
+
+          if (kind === 'shape' || (hasBox && !blk.text && !blk.content)) {
+            if (sourceFile && !sourceFile.isPdf && sourceFile.imgElement && hasBox) {
+              const cropped = cropCanvasWithPadding(sourceFile.imgElement, blk.box_2d, 0.08);
+              if (cropped) {
+                items.push({
+                  id: 'shp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                  kind: 'shape',
+                  tagKey: null,
+                  text: '',
+                  imageUrl: cropped,
+                  color: null,
+                });
+                headingFlag = false;
+              }
+            }
+          } else {
+            const rawBlock = cleanSpaces(blk.text || blk.content || blk.label || '');
+            if (!rawBlock) continue;
+            const lines = rawBlock.split(/\r?\n+/).map(cleanSpaces).filter(Boolean);
+            for (const line of lines) {
+              const norm = normalizeExtractedLine(kind, line, headingFlag);
+              headingFlag = norm.endedWithHeading;
+              for (const nItem of norm.items) {
+                items.push({
+                  id: 'itm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                  kind: nItem.kind,
+                  tagKey: nItem.tagKey,
+                  text: nItem.text,
+                  color: null,
+                });
+              }
+            }
+          }
+        }
+
+        return { items, endedWithHeading: headingFlag };
+      }
+
+      async function extractBatchWithGemini(batchFiles, apiKey, prevHeadingState, batchIndex, totalBatches, totalFiles, processedBefore) {
+        const parts = [];
+        const fileNames = [];
+        for (let i = 0; i < batchFiles.length; i++) {
+          const f = batchFiles[i];
+          const match = (f.dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+          if (!match) throw new Error(`تعذّر قراءة بيانات الملف: ${f.name}`);
+          fileNames.push(`${i + 1}: ${f.name}`);
+          parts.push({ inline_data: { mime_type: f.mimeType, data: match[2] } });
+        }
+
+        const prompt =
+          `You are receiving ${batchFiles.length} lesson page(s) in order (${fileNames.join(', ')}).\n` +
+          'Extract lesson content in strict top-to-bottom reading order across all provided pages, setting "page": 1..N (1-based index of the attached page in this request).\n' +
+          'CRITICAL RULES:\n' +
+          '1. Ignore standalone stray numbers right after headings (such as a lone "1", "2", or "3" immediately after "Définition", "Propriété", "Remarque", or "Règle").\n' +
+          '2. Emit main Roman headings ("I)", "II)", etc.) as {"type":"heading_roman","page":1,"text":"..."}.\n' +
+          '3. Emit subheadings ("a)", "b)", "1)", etc.) as {"type":"heading_sub","page":1,"text":"..."}.\n' +
+          '4. Emit section headers ("Définition", "Propriété", "Règle", "Remarque", "Cas particulier", "Exercice d\'application", "Application", "Activité") cleanly without trailing stray numbers as {"type":"category_header","page":1,"text":"..."}.\n' +
+          '5. Do NOT treat "Exemple" as a section header; emit "Exemple" items as {"type":"paragraph","page":1,"text":"..."} along with all body sentences.\n' +
+          '6. For geometric figures/diagrams, emit {"type":"shape","page":1,"box_2d":[ymin,xmin,ymax,xmax]} (0-1000) with generous padding around marks and labels.\n' +
+          'Return ONLY JSON: {"blocks":[...]}.';
+
+        parts.push({ text: prompt });
+
+        const payload = JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { temperature: 0.1 },
+        });
+
+        let attempt = 0;
+        const maxAttempts = 3;
+        while (attempt < maxAttempts) {
+          attempt++;
+          const resp = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          });
+          const data = await resp.json().catch(() => null);
+          if (resp.ok) {
+            const rawText =
+              data?.candidates?.[0]?.content?.parts
+                ?.map((p) => (typeof p.text === 'string' ? p.text : ''))
+                .join('\n') || '';
+            let blocks = parseBlocksResilient(rawText);
+            if (!Array.isArray(blocks) || !blocks.length) {
+              blocks = parseLineFallback(rawText);
+            }
+            return blocksToExtractedItems(blocks, batchFiles, prevHeadingState);
+          }
+
+          const errMsg = data?.error?.message || `خطأ في الاتصال بـ ${GEMINI_MODEL} (${resp.status})`;
+          const errObj = new Error(errMsg);
+          if (resp.status === 429 || isQuotaOrRateLimitError(errObj)) {
+            if (attempt < maxAttempts) {
+              const parsedSec = parseRetryDelaySeconds(errMsg);
+              const waitSec = parsedSec > 0 ? Math.min(parsedSec + 1, 35) : 12 * attempt;
+              for (let rem = waitSec; rem > 0; rem--) {
+                setAnalyseStatus(
+                  `الدفعة ${batchIndex + 1}/${totalBatches} (${processedBefore + 1}–${processedBefore + batchFiles.length}/${totalFiles}) — تجاوز مؤقت لحد الدقيقة، إعادة المحاولة خلال ${rem} ث...`,
+                  Math.round((processedBefore / Math.max(1, totalFiles)) * 100)
+                );
+                await sleepMs(1000);
+              }
+              continue;
+            }
+          }
+          throw errObj;
+        }
+
+        throw new Error(`تعذّر إتمام الدفعة ${batchIndex + 1}/${totalBatches}`);
+      }
+
+      async function runAnalyseWorkflow() {
+        if (!appState.uploadedFiles.length) {
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+          appState.activeSlideIndex = 0;
+          switchToScreen('pptx');
+          showToast('تم عرض الدرس الجاهز في شاشة العرض.');
+          return;
+        }
+
+        const key = (appState.apiKey || '').trim();
+        const btn = document.getElementById('runAnalyseBtn');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'جاري التحليل...';
+        }
+
+        const totalFiles = appState.uploadedFiles.length;
+        const totalBatches = Math.ceil(totalFiles / BATCH_SIZE);
+        const collected = [];
+        let headingFlag = false;
+
+        try {
+          if (!key || !navigator.onLine) {
+            for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+              const start = bIdx * BATCH_SIZE;
+              const batchSlice = appState.uploadedFiles.slice(start, start + BATCH_SIZE);
+              setAnalyseStatus(
+                `تحليل محلي — الدفعة ${bIdx + 1}/${totalBatches} (${start + 1}–${start + batchSlice.length} من ${totalFiles} ملفات)...`,
+                Math.round(((bIdx + 1) / totalBatches) * 100)
+              );
+              collected.push(...buildLocalFallbackItemsFromFiles(batchSlice));
+            }
+            appState.extractedItems = collected;
+            appState.slides = buildSequentialSlides(collected);
+            appState.activeSlideIndex = 0;
+            appState.modifierOpen = false;
+            setAnalyseStatus(
+              `تم التوليد محلياً في ${totalBatches} ${totalBatches === 1 ? 'دفعة' : 'دفعات'} (${totalFiles} ملف).`,
+              100
+            );
+            switchToScreen('pptx');
+            return;
+          }
+
+          for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+            const start = bIdx * BATCH_SIZE;
+            const batchSlice = appState.uploadedFiles.slice(start, start + BATCH_SIZE);
+            setAnalyseStatus(
+              `الدفعة ${bIdx + 1}/${totalBatches} • إرسال ${batchSlice.length} ملفات في طلب واحد (${start + 1}–${start + batchSlice.length}/${totalFiles})...`,
+              Math.round((start / totalFiles) * 100)
+            );
+
+            try {
+              const res = await extractBatchWithGemini(
+                batchSlice,
+                key,
+                headingFlag,
+                bIdx,
+                totalBatches,
+                totalFiles,
+                start
+              );
+              headingFlag = res.endedWithHeading;
+              collected.push(...res.items);
+              setAnalyseStatus(
+                `اكتملت الدفعة ${bIdx + 1}/${totalBatches} (${start + batchSlice.length}/${totalFiles} ملفات).`,
+                Math.round(((start + batchSlice.length) / totalFiles) * 100)
+              );
+            } catch (batchErr) {
+              // Append local fallback for remaining files while preserving already-extracted items
+              const remainingSlice = appState.uploadedFiles.slice(start);
+              collected.push(...buildLocalFallbackItemsFromFiles(remainingSlice));
+              appState.extractedItems = collected.length ? collected : buildLocalFallbackItemsFromFiles(appState.uploadedFiles);
+              appState.slides = buildSequentialSlides(appState.extractedItems);
+              appState.activeSlideIndex = 0;
+              const detail = batchErr && batchErr.message ? batchErr.message : 'تعذّر إتمام الطلب';
+              setAnalyseStatus(`${detail} — تم التبديل للمسار المحلي لباقي الملفات.`);
+              switchToScreen('pptx');
+              return;
+            }
+
+            // Short breathing pause between consecutive batches to stay gentle on per-minute limits
+            if (bIdx < totalBatches - 1) {
+              for (let s = 4; s > 0; s--) {
+                setAnalyseStatus(
+                  `اكتملت الدفعة ${bIdx + 1}/${totalBatches} (${start + batchSlice.length}/${totalFiles} ملفات) — بدء الدفعة ${bIdx + 2} خلال ${s} ث...`,
+                  Math.round(((start + batchSlice.length) / totalFiles) * 100)
+                );
+                await sleepMs(1000);
+              }
+            }
+          }
+
+          if (!collected.length) {
+            setAnalyseStatus('لم يتم استخراج عناصر واضحة من الملفات.');
+            return;
+          }
+
+          appState.extractedItems = collected;
+          appState.slides = buildSequentialSlides(collected);
+          appState.activeSlideIndex = 0;
+          appState.modifierOpen = false;
+          setAnalyseStatus(
+            `اكتمل التحليل (${totalBatches} ${totalBatches === 1 ? 'دفعة' : 'دفعات'} • ${totalFiles} ملف): ${collected.length} عنصراً في ${appState.slides.length} شريحة.`,
+            100
+          );
+          switchToScreen('pptx');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'تحليل / Analyse';
+          }
+        }
+      }
+
+      // ==================== EXPORT: PRINT / PDF & PPTX ====================
+      function triggerPdfExport() {
+        renderPrintOutput();
+        window.print();
+      }
+
+      function hexToPptxColor(hex) {
+        const clean = (hex || '#000000').replace('#', '').trim();
+        return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toUpperCase() : '000000';
+      }
+
+      function getTemplatePptxBorderHex(modelId) {
+        if (modelId === 'modele_2') return '143668';
+        if (modelId === 'modele_3') return '1F613B';
+        if (modelId === 'modele_4') return '33215B';
+        return '111827';
+      }
+
+      // Slide 0 is exclusively the cover slide showing the lesson title in large bold red
+      function isCoverTitleSlide(slideObj, slideIdx) {
+        return slideIdx === 0 || Boolean(slideObj && slideObj.isCoverTitle);
+      }
+
+      async function triggerPptxDownload() {
+        if (!appState.slides.length) {
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+        }
+
+        try {
+          if (window.PptxGenJS) {
+            const pptx = new window.PptxGenJS();
+            pptx.layout = 'LAYOUT_WIDE';
+            pptx.author = 'مُستخرِج ومُنسِّق الدروس والعروض الذكي';
+            pptx.title = appState.lessonTitle || 'Présentation PPTX';
+            const borderCol = getTemplatePptxBorderHex(appState.template);
+
+            appState.slides.forEach((sl, idx) => {
+              const slide = pptx.addSlide();
+              slide.background = { color: 'FFFFFF' };
+              slide.addShape(pptx.ShapeType.rect, {
+                x: 0.35,
+                y: 0.25,
+                w: 12.63,
+                h: 7.0,
+                line: { color: borderCol, width: 2 },
+                fill: { color: 'FFFFFF' },
+              });
+
+              if (isCoverTitleSlide(sl, idx)) {
+                // Dedicated first slide with lesson title only in large bold red (#DC2626)
+                slide.addText(appState.lessonTitle || 'Présentation PPTX', {
+                  x: 1.0,
+                  y: 2.35,
+                  w: 11.33,
+                  h: 2.4,
+                  fontSize: 40,
+                  bold: true,
+                  align: 'center',
+                  valign: 'middle',
+                  color: 'DC2626',
+                  underline: { style: 'none' },
+                });
+                return;
+              }
+
+              let cursorY = 0.85;
+              const resolved = sl.itemIds
+                .map((id) => appState.extractedItems.find((x) => x.id === id))
+                .filter(Boolean);
+
+              for (const item of resolved) {
+                if (cursorY > 6.35) break;
+                if (item.kind === 'shape' && item.imageUrl) {
+                  slide.addImage({
+                    data: item.imageUrl,
+                    x: 4.1,
+                    y: cursorY,
+                    w: 4.8,
+                    h: 2.15,
+                  });
+                  cursorY += 2.3;
+                } else if (item.kind === 'paragraph') {
+                  const exParts = parseExempleLabelAndBody(item.text);
+                  if (exParts) {
+                    const runs = [
+                      {
+                        text: `${exParts.label} : `,
+                        options: {
+                          color: hexToPptxColor(resolveTagColor(item)),
+                          bold: true,
+                          fontSize: 16,
+                          underline: { style: 'none' },
+                        },
+                      },
+                      {
+                        text: exParts.body,
+                        options: {
+                          color: '000000',
+                          bold: false,
+                          fontSize: 16,
+                          underline: { style: 'none' },
+                        },
+                      },
+                    ];
+                    slide.addText(runs, { x: 0.8, y: cursorY, w: 11.7, h: 0.52 });
+                    cursorY += 0.6;
+                  } else {
+                    slide.addText(item.text, {
+                      x: 0.8,
+                      y: cursorY,
+                      w: 11.7,
+                      h: 0.52,
+                      color: '000000',
+                      fontSize: 16,
+                      underline: { style: 'none' },
+                    });
+                    cursorY += 0.6;
+                  }
+                } else {
+                  slide.addText(item.text, {
+                    x: 0.8,
+                    y: cursorY,
+                    w: 11.7,
+                    h: 0.48,
+                    color: hexToPptxColor(resolveTagColor(item)),
+                    bold: true,
+                    fontSize: item.kind === 'heading_roman' ? 20 : 17,
+                    underline: { style: 'none' },
+                  });
+                  cursorY += 0.56;
+                }
+              }
+            });
+
+            await pptx.writeFile({ fileName: 'presentation-cours.pptx' });
+            showToast('تم تحميل ملف presentation-cours.pptx بنجاح.');
+            return;
+          }
+        } catch (_pptxErr) {}
+
+        const lines = [];
+        appState.slides.forEach((sl, idx) => {
+          lines.push(`=== Diapositive ${idx + 1} / ${appState.slides.length} (${appState.template}) ===`);
+          sl.itemIds.forEach((id) => {
+            const it = appState.extractedItems.find((x) => x.id === id);
+            if (it && it.kind !== 'shape') lines.push(`[${it.kind}] ${it.text}`);
+            else if (it && it.kind === 'shape') lines.push('[shape]');
+          });
+          lines.push('');
+        });
+        const blob = new Blob([lines.join('\n')], {
+          type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'presentation-cours.pptx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('تم إنشاء ملف العرض presentation-cours.pptx.');
+      }
+
+      // ==================== SLIDE & ITEM ORDERING / EDITING ====================
+      function ensureActiveSlideIndex() {
+        if (!appState.slides.length) {
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+        }
+        if (appState.activeSlideIndex < 0) appState.activeSlideIndex = 0;
+        if (appState.activeSlideIndex >= appState.slides.length) {
+          appState.activeSlideIndex = appState.slides.length - 1;
+        }
+        return appState.slides[appState.activeSlideIndex];
+      }
+
+      function toggleItemInSlide(slideIdx, itemId) {
+        const sl = appState.slides[slideIdx];
+        if (!sl) return;
+        const pos = sl.itemIds.indexOf(itemId);
+        if (pos >= 0) sl.itemIds.splice(pos, 1);
+        else sl.itemIds.push(itemId);
+        appState.activeSlideIndex = slideIdx;
+        renderScreenTwoAll();
+        renderScreenOneTable();
+      }
+
+      function moveItemOrderInSlide(slideIdx, itemId, delta) {
+        const sl = appState.slides[slideIdx];
+        if (!sl) return;
+        const pos = sl.itemIds.indexOf(itemId);
+        if (pos < 0) return;
+        const nextPos = pos + delta;
+        if (nextPos < 0 || nextPos >= sl.itemIds.length) return;
+        const [moved] = sl.itemIds.splice(pos, 1);
+        sl.itemIds.splice(nextPos, 0, moved);
+        renderScreenTwoAll();
+      }
+
+      // Assigns an extracted item to a chosen slide (exclusively or added to active slide)
+      function assignItemToSingleSlide(targetSlideIdx, itemId) {
+        if (!appState.slides.length) {
+          appState.slides = [{ id: 'slide-' + Date.now(), itemIds: [] }];
+        }
+        let idx = targetSlideIdx;
+        if (idx < 0) {
+          appState.slides.push({
+            id: 'slide-' + Date.now() + '-' + (appState.slides.length + 1) + '-' + Math.random().toString(36).slice(2, 5),
+            itemIds: [],
+          });
+          idx = appState.slides.length - 1;
+        }
+        if (!appState.slides[idx]) return;
+
+        appState.slides.forEach((s) => {
+          s.itemIds = s.itemIds.filter((id) => id !== itemId);
+        });
+        if (!appState.slides[idx].itemIds.includes(itemId)) {
+          appState.slides[idx].itemIds.push(itemId);
+        }
+        appState.activeSlideIndex = idx;
+        renderScreenTwoAll();
+        renderScreenOneTable();
+        showToast(`تم وضع الفقرة في الشريحة ${idx + 1}.`);
+      }
+
+      function getAssignedSlideIndices(itemId) {
+        const list = [];
+        appState.slides.forEach((sl, sIdx) => {
+          if (sl.itemIds.includes(itemId)) list.push(sIdx);
+        });
+        return list;
+      }
+
+      function addSlideFromEditor() {
+        appState.slides.push({
+          id: 'slide-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          itemIds: [],
+        });
+        appState.activeSlideIndex = appState.slides.length - 1;
+        renderScreenTwoAll();
+        renderScreenOneTable();
+        showToast(`تمت إضافة الشريحة ${appState.activeSlideIndex + 1}.`);
+      }
+
+      function deleteCurrentSlideInEditor() {
+        if (appState.slides.length <= 1) {
+          appState.slides[0].itemIds = [];
+          renderScreenTwoAll();
+          renderScreenOneTable();
+          showToast('تم تفريغ الشريحة 1.');
+          return;
+        }
+        appState.slides.splice(appState.activeSlideIndex, 1);
+        if (appState.activeSlideIndex >= appState.slides.length) {
+          appState.activeSlideIndex = appState.slides.length - 1;
+        }
+        renderScreenTwoAll();
+        renderScreenOneTable();
+        showToast('تم حذف الشريحة.');
+      }
+
+      // ==================== SHAPE TRIMMING CANVAS IN MODAL ====================
+      const trimCtxState = {
+        img: null,
+        dragging: false,
+        hasRect: false,
+        x0: 0,
+        y0: 0,
+        x1: 0,
+        y1: 0,
+        drawBounds: null,
+      };
+
+      function paintTrimCanvas() {
+        const canvas = document.getElementById('shapeTrimCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const img = trimCtxState.img;
+        if (img && img.naturalWidth && img.naturalHeight) {
+          const sc = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+          const dw = Math.floor(img.naturalWidth * sc);
+          const dh = Math.floor(img.naturalHeight * sc);
+          const dx = Math.floor((canvas.width - dw) / 2);
+          const dy = Math.floor((canvas.height - dh) / 2);
+          trimCtxState.drawBounds = { dx, dy, dw, dh };
+          ctx.drawImage(img, dx, dy, dw, dh);
+        } else {
+          trimCtxState.drawBounds = null;
+        }
+
+        if (trimCtxState.hasRect) {
+          const rx = Math.min(trimCtxState.x0, trimCtxState.x1);
+          const ry = Math.min(trimCtxState.y0, trimCtxState.y1);
+          const rw = Math.abs(trimCtxState.x1 - trimCtxState.x0);
+          const rh = Math.abs(trimCtxState.y1 - trimCtxState.y0);
+          ctx.save();
+          ctx.strokeStyle = '#7c3aed';
+          ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgba(124, 58, 237, 0.14)';
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.restore();
+        }
+      }
+
+      function initTrimCanvasListeners() {
+        const canvas = document.getElementById('shapeTrimCanvas');
+        if (!canvas) return;
+
+        function pos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+          return {
+            x: (cx - rect.left) * (canvas.width / Math.max(1, rect.width)),
+            y: (cy - rect.top) * (canvas.height / Math.max(1, rect.height)),
+          };
+        }
+
+        const start = (e) => {
+          const p = pos(e);
+          trimCtxState.dragging = true;
+          trimCtxState.hasRect = true;
+          trimCtxState.x0 = p.x;
+          trimCtxState.y0 = p.y;
+          trimCtxState.x1 = p.x;
+          trimCtxState.y1 = p.y;
+          paintTrimCanvas();
+        };
+
+        const move = (e) => {
+          if (!trimCtxState.dragging) return;
+          if (e.cancelable) e.preventDefault();
+          const p = pos(e);
+          trimCtxState.x1 = p.x;
+          trimCtxState.y1 = p.y;
+          paintTrimCanvas();
+        };
+
+        const end = () => {
+          trimCtxState.dragging = false;
+        };
+
+        canvas.addEventListener('mousedown', start);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', end);
+      }
+
+      async function confirmShapeTrim() {
+        if (!appState.editingItemId || !trimCtxState.img || !trimCtxState.drawBounds || !trimCtxState.hasRect) {
+          showToast('اسحب فوق الشكل لتحديد الجزء المراد قصه.');
+          return;
+        }
+        const b = trimCtxState.drawBounds;
+        const left = Math.max(b.dx, Math.min(b.dx + b.dw, Math.min(trimCtxState.x0, trimCtxState.x1)));
+        const top = Math.max(b.dy, Math.min(b.dy + b.dh, Math.min(trimCtxState.y0, trimCtxState.y1)));
+        const right = Math.max(b.dx, Math.min(b.dx + b.dw, Math.max(trimCtxState.x0, trimCtxState.x1)));
+        const bottom = Math.max(b.dy, Math.min(b.dy + b.dh, Math.max(trimCtxState.y0, trimCtxState.y1)));
+
+        const ymin = Math.floor(((top - b.dy) / b.dh) * 1000);
+        const xmin = Math.floor(((left - b.dx) / b.dw) * 1000);
+        const ymax = Math.ceil(((bottom - b.dy) / b.dh) * 1000);
+        const xmax = Math.ceil(((right - b.dx) / b.dw) * 1000);
+
+        const croppedUrl = cropCanvasWithPadding(trimCtxState.img, [ymin, xmin, ymax, xmax], 0.02);
+        if (!croppedUrl) {
+          showToast('المساحة المحددة صغيرة جداً.');
+          return;
+        }
+        const target = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+        if (target) {
+          target.imageUrl = croppedUrl;
+          target.text = '';
+          trimCtxState.img = await loadImageFromSrc(croppedUrl);
+          trimCtxState.hasRect = false;
+          paintTrimCanvas();
+          renderScreenTwoAll();
+          renderScreenOneTable();
+          showToast('تم قص الشكل بنجاح.');
+        }
+      }
+
+      // ==================== RENDERING GALLERY, SCREENS, SLIDES & MODALS ====================
+      function syncTemplateBadge() {
+        const b = document.getElementById('activeTemplateSummaryBadge');
+        if (b) {
+          b.textContent = appState.template.replace('modele_', 'Modèle ');
+        }
+      }
+
+      function renderTemplateGalleryModal() {
+        const grid = document.getElementById('templateGalleryCardsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        MODEL_OPTIONS.forEach((opt) => {
+          const isSelected = appState.pendingGalleryTemplate === opt.id;
+          const card = document.createElement('div');
+          card.className = `gallery-template-card ${isSelected ? 'selected' : ''}`;
+
+          const preview = document.createElement('div');
+          preview.className = 'relative h-32 w-full bg-white flex flex-col items-center justify-center p-4 overflow-hidden';
+          preview.appendChild(createMathBorderSvg(opt.id));
+
+          const centerBadge = document.createElement('div');
+          centerBadge.className = 'relative z-10 px-4 py-1.5 rounded-full bg-white/95 border border-slate-300 text-xs font-extrabold text-slate-900 shadow-xs';
+          centerBadge.textContent = opt.title;
+          preview.appendChild(centerBadge);
+
+          const foot = document.createElement('div');
+          foot.className = 'px-3.5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2';
+          foot.innerHTML = `<div class="min-w-0"><div class="text-xs font-extrabold text-slate-900">${opt.title}</div><div class="text-[11px] text-slate-600 truncate">${opt.subtitle}</div></div><span class="text-xs font-extrabold ${isSelected ? 'text-purple-700' : 'text-slate-400'}">${isSelected ? '✓' : ''}</span>`;
+
+          card.appendChild(preview);
+          card.appendChild(foot);
+          card.addEventListener('click', () => {
+            appState.pendingGalleryTemplate = opt.id;
+            renderTemplateGalleryModal();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function openTemplateGalleryModal() {
+        appState.pendingGalleryTemplate = appState.template;
+        renderTemplateGalleryModal();
+        const m = document.getElementById('templateGalleryModal');
+        m?.classList.remove('hidden');
+        m?.classList.add('flex');
+      }
+
+      function closeTemplateGalleryModal() {
+        const m = document.getElementById('templateGalleryModal');
+        m?.classList.add('hidden');
+        m?.classList.remove('flex');
+      }
+
+      function switchToScreen(screenName) {
+        appState.screen = screenName;
+        const s1 = document.getElementById('screenOneView');
+        const s2 = document.getElementById('screenTwoView');
+        if (screenName === 'pptx') {
+          document.body.classList.remove('screen-one-bg');
+          document.body.classList.add('screen-two-bg');
+          s1?.classList.add('hidden');
+          s2?.classList.remove('hidden');
+          syncTemplateBadge();
+          renderScreenTwoAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.body.classList.remove('screen-two-bg');
+          document.body.classList.add('screen-one-bg');
+          s2?.classList.add('hidden');
+          s1?.classList.remove('hidden');
+          syncTemplateBadge();
+          renderAttachedFilesList();
+          renderScreenOneTable();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function renderAttachedFilesList() {
+        const box = document.getElementById('attachedFilesBox');
+        const cnt = document.getElementById('attachedFilesCount');
+        const list = document.getElementById('attachedFilesList');
+        if (!box || !list) return;
+
+        if (!appState.uploadedFiles.length) {
+          box.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+
+        box.classList.remove('hidden');
+        if (cnt) cnt.textContent = `الملفات المحمّلة (${appState.uploadedFiles.length})`;
+        list.innerHTML = '';
+
+        appState.uploadedFiles.forEach((f, idx) => {
+          const card = document.createElement('div');
+          card.className = 'relative rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center gap-2';
+
+          if (f.isPdf) {
+            const pdfIcon = document.createElement('span');
+            pdfIcon.className = 'px-2 py-1 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0';
+            pdfIcon.textContent = 'PDF';
+            card.appendChild(pdfIcon);
+          } else {
+            const thumb = document.createElement('img');
+            thumb.src = f.dataUrl;
+            thumb.alt = f.name;
+            thumb.className = 'w-10 h-10 rounded-lg object-cover bg-white border border-slate-200 shrink-0';
+            card.appendChild(thumb);
+          }
+
+          const nm = document.createElement('span');
+          nm.className = 'text-[11px] font-bold text-slate-800 truncate flex-1';
+          nm.textContent = f.name;
+          card.appendChild(nm);
+
+          const rem = document.createElement('button');
+          rem.type = 'button';
+          rem.textContent = '×';
+          rem.className = 'w-5 h-5 rounded-full bg-rose-500 text-white text-xs font-extrabold shrink-0';
+          rem.addEventListener('click', () => {
+            appState.uploadedFiles.splice(idx, 1);
+            renderAttachedFilesList();
+          });
+          card.appendChild(rem);
+
+          list.appendChild(card);
+        });
+      }
+
+      function renderScreenOneTable() {
+        const panel = document.getElementById('screenOneUnifiedTablePanel');
+        const tbody = document.getElementById('screenOneTableBody');
+        if (!panel || !tbody) return;
+
+        if (!appState.screenOneTableOpen) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+        ensureActiveSlideIndex();
+        tbody.innerHTML = '';
+
+        appState.extractedItems.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'bg-white hover:bg-slate-50';
+
+          const tdNum = document.createElement('td');
+          tdNum.className = 'py-2 px-2.5 text-center font-extrabold text-slate-800';
+          tdNum.textContent = String(idx + 1);
+          tr.appendChild(tdNum);
+
+          const tdKind = document.createElement('td');
+          tdKind.className = 'py-2 px-2.5 font-extrabold text-xs';
+          if (item.kind === 'shape') tdKind.textContent = 'Figure';
+          else if (item.kind === 'heading_roman') tdKind.textContent = 'Titre I/II';
+          else if (item.kind === 'heading_sub') tdKind.textContent = 'Sous-titre';
+          else if (item.kind === 'category_header') tdKind.textContent = item.text;
+          else tdKind.textContent = isExempleBlock(item.text) ? 'Exemple' : 'Texte';
+          tr.appendChild(tdKind);
+
+          const tdContent = document.createElement('td');
+          tdContent.className = 'py-2 px-2.5';
+          if (item.kind === 'shape' && item.imageUrl) {
+            const miniImg = document.createElement('img');
+            miniImg.src = item.imageUrl;
+            miniImg.alt = '';
+            miniImg.className = 'h-10 w-auto rounded border border-slate-200 bg-white p-0.5';
+            tdContent.appendChild(miniImg);
+          } else {
+            const p = document.createElement('p');
+            p.className = `strict-black-paragraph text-xs font-bold line-clamp-2 ${isLatinDominant(item.text) ? 'ltr-math' : ''}`;
+            p.textContent = item.text;
+            tdContent.appendChild(p);
+          }
+          tr.appendChild(tdContent);
+
+          const tdSlide = document.createElement('td');
+          tdSlide.className = 'py-2 px-2.5';
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-wrap gap-1';
+          appState.slides.forEach((sl, sIdx) => {
+            const inSlide = sl.itemIds.includes(item.id);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = inSlide
+              ? 'px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-extrabold'
+              : 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold';
+            b.textContent = `S${sIdx + 1}`;
+            b.addEventListener('click', () => toggleItemInSlide(sIdx, item.id));
+            wrap.appendChild(b);
+          });
+          tdSlide.appendChild(wrap);
+          tr.appendChild(tdSlide);
+
+          const tdAct = document.createElement('td');
+          tdAct.className = 'py-2 px-2.5 text-center whitespace-nowrap';
+          const editB = document.createElement('button');
+          editB.type = 'button';
+          editB.textContent = 'تعديل';
+          editB.className = 'px-2 py-1 rounded bg-purple-50 hover:bg-purple-100 text-purple-900 text-[11px] font-extrabold ml-1';
+          editB.addEventListener('click', () => openSingleItemModal(item.id));
+
+          const delB = document.createElement('button');
+          delB.type = 'button';
+          delB.textContent = 'حذف';
+          delB.className = 'px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold';
+          delB.addEventListener('click', () => {
+            appState.extractedItems.splice(idx, 1);
+            appState.slides.forEach((s) => {
+              s.itemIds = s.itemIds.filter((id) => id !== item.id);
+            });
+            renderScreenOneTable();
+            renderScreenTwoAll();
+          });
+
+          tdAct.appendChild(editB);
+          tdAct.appendChild(delB);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderColorsModalContent() {
+        const swatchBar = document.getElementById('colorsLiveSwatchBar');
+        const grid = document.getElementById('individualTagColorGrid');
+        if (!swatchBar || !grid) return;
+
+        swatchBar.innerHTML = '';
+        grid.innerHTML = '';
+
+        TAG_COLOR_DEFINITIONS.forEach((def) => {
+          const col = appState.tagColors[def.key] || def.defaultColor;
+
+          const chip = document.createElement('span');
+          chip.className = 'no-underline-label inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold';
+          chip.style.color = col;
+          chip.style.backgroundColor = `${col}18`;
+          chip.style.border = `1.5px solid ${col}55`;
+          chip.textContent = def.label;
+          swatchBar.appendChild(chip);
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'no-underline-label text-xs font-extrabold truncate';
+          nameSpan.style.color = col;
+          nameSpan.textContent = def.label;
+
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.value = col;
+          picker.className = 'w-8 h-7 rounded cursor-pointer border border-slate-300 bg-white shrink-0';
+          picker.addEventListener('input', (e) => {
+            appState.tagColors[def.key] = e.target.value;
+            renderColorsModalContent();
+            if (appState.screen === 'pptx') renderScreenTwoAll();
+            if (appState.screenOneTableOpen) renderScreenOneTable();
+          });
+
+          row.appendChild(nameSpan);
+          row.appendChild(picker);
+          grid.appendChild(row);
+        });
+      }
+
+      function buildSlideElement(slideObj, slideIdx, totalCount, isPrintView) {
+        const frame = document.createElement('article');
+        frame.className = `math-slide-frame tpl-${appState.template} ${isPrintView ? 'print-slide-page' : ''}`;
+
+        frame.appendChild(createMathBorderSvg(appState.template));
+
+        const inner = document.createElement('div');
+        inner.className = 'math-slide-inner';
+
+        // Dedicate slide 1 exclusively to the lesson title in large bold red (#dc2626)
+        if (isCoverTitleSlide(slideObj, slideIdx)) {
+          inner.classList.add('cover-title-slide-inner');
+          const titleBox = document.createElement('div');
+          titleBox.className = 'cover-lesson-title-red ltr-math px-4 py-3';
+          titleBox.textContent = appState.lessonTitle || "Médiatrices d'un triangle & Hauteurs d'un triangle";
+          if (!isPrintView) {
+            titleBox.style.cursor = 'pointer';
+            titleBox.addEventListener('click', () => {
+              document.getElementById('lessonTitleField')?.focus();
+              showToast('يمكنك تعديل عنوان الدرس من حقل «عنوان الدرس» في شاشة التحليل.');
+            });
+          }
+          inner.appendChild(titleBox);
+          frame.appendChild(inner);
+          return frame;
+        }
+
+        // Content slides render lesson blocks without repeating the lesson title in every slide header
+        const entries = slideObj.itemIds
+          .map((id) => appState.extractedItems.find((x) => x.id === id))
+          .filter(Boolean);
+
+        if (!entries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'my-auto py-8 px-4 rounded-2xl border-2 border-dashed border-slate-200 text-center space-y-1 bg-white/80';
+          empty.innerHTML = `<p class="strict-black-paragraph text-sm font-extrabold">شريحة ${slideIdx + 1} فارغة</p><p class="text-xs text-slate-600">اضغط «Modifier / Changer» لإضافة عناصر إلى هذه الشريحة.</p>`;
+          inner.appendChild(empty);
+          frame.appendChild(inner);
+          return frame;
+        }
+
+        entries.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'slide-block-row px-2 py-0.5';
+
+          if (item.kind === 'shape' && item.imageUrl) {
+            // Render cropped geometric diagram cleanly with zero titles or labels attached
+            const wrap = document.createElement('div');
+            wrap.className = `flex items-center justify-center my-1 ${!isPrintView ? 'cursor-pointer' : ''}`;
+            if (!isPrintView) wrap.addEventListener('click', () => openSingleItemModal(item.id));
+
+            const img = document.createElement('img');
+            img.src = item.imageUrl;
+            img.alt = '';
+            img.className = 'max-h-48 w-auto max-w-full rounded-xl object-contain bg-white p-1';
+            img.onerror = function () {
+              this.src = getBisectorDiagramUrl();
+            };
+            wrap.appendChild(img);
+            row.appendChild(wrap);
+          } else if (item.kind === 'paragraph') {
+            const p = document.createElement('p');
+            const lat = isLatinDominant(item.text);
+            p.className = `strict-black-paragraph ${lat ? 'ltr-math' : ''} text-sm sm:text-base font-semibold leading-relaxed ${
+              !isPrintView ? 'cursor-pointer' : ''
+            }`;
+            if (!isPrintView) p.addEventListener('click', () => openSingleItemModal(item.id));
+
+            const ex = parseExempleLabelAndBody(item.text);
+            if (ex) {
+              const badge = document.createElement('span');
+              badge.className = 'exemple-badge';
+              const exCol = resolveTagColor(item);
+              badge.style.color = exCol;
+              badge.style.backgroundColor = `${exCol}18`;
+              badge.style.border = `1.5px solid ${exCol}55`;
+              badge.textContent = ex.label;
+              p.appendChild(badge);
+
+              if (ex.body) {
+                const bodySpan = document.createElement('span');
+                bodySpan.className = 'strict-black-paragraph';
+                bodySpan.textContent = ex.body;
+                p.appendChild(bodySpan);
+              }
+            } else {
+              p.textContent = item.text;
+            }
+            row.appendChild(p);
+          } else {
+            const h = document.createElement('div');
+            const lat = isLatinDominant(item.text);
+            const col = resolveTagColor(item);
+            h.className = `no-underline-label ${lat ? 'ltr-math' : ''} leading-snug ${
+              !isPrintView ? 'cursor-pointer' : ''
+            }`;
+            if (!isPrintView) h.addEventListener('click', () => openSingleItemModal(item.id));
+
+            if (item.kind === 'category_header') {
+              const tagPill = document.createElement('span');
+              tagPill.className = 'no-underline-label inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold';
+              tagPill.style.color = col;
+              tagPill.style.backgroundColor = `${col}18`;
+              tagPill.style.border = `1.5px solid ${col}55`;
+              tagPill.textContent = item.text;
+              h.appendChild(tagPill);
+            } else {
+              const titleText = document.createElement('span');
+              titleText.className = `no-underline-label font-extrabold ${
+                item.kind === 'heading_roman' ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
+              }`;
+              titleText.style.color = col;
+              titleText.textContent = item.text;
+              h.appendChild(titleText);
+            }
+            row.appendChild(h);
+          }
+
+          inner.appendChild(row);
+        });
+
+        frame.appendChild(inner);
+        return frame;
+      }
+
+      function renderModifierChangerPanel() {
+        const panel = document.getElementById('modifierChangerPanel');
+        if (!panel) return;
+        if (!appState.modifierOpen) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+
+        const activeSlide = ensureActiveSlideIndex();
+        const isCoverActive = isCoverTitleSlide(activeSlide, appState.activeSlideIndex);
+        const orderTitle = document.getElementById('currentSlideOrderTitle');
+        const orderList = document.getElementById('currentSlideOrderList');
+        const summaryLbl = document.getElementById('allExtractedItemsSummaryLabel');
+        if (orderTitle) {
+          orderTitle.textContent = isCoverActive
+            ? `الشريحة 1 (شريحة العنوان المخصصة باللون الأحمر الكبير): ${appState.lessonTitle || 'عنوان الدرس'}`
+            : `فقرات وعناصر الشريحة ${appState.activeSlideIndex + 1} (${activeSlide.itemIds.length}) — اضغط «✎ تعديل» لتعديل أي فقرة أو شكل`;
+        }
+        if (summaryLbl) {
+          const unassignedCount = appState.extractedItems.filter((it) => !getAssignedSlideIndices(it.id).length).length;
+          summaryLbl.textContent =
+            unassignedCount > 0
+              ? `جميع العناصر المستخرجة (${appState.extractedItems.length}) — يوجد ${unassignedCount} غير مدرج في شريحة`
+              : `جميع العناصر المستخرجة (${appState.extractedItems.length}) — اختر الشريحة لكل فقرة`;
+        }
+
+        if (orderList) {
+          orderList.innerHTML = '';
+          if (isCoverActive) {
+            orderList.innerHTML =
+              '<p class="text-xs font-bold text-rose-700 py-1">هذه الشريحة مخصصة لعنوان الدرس فقط بخط كبير وأحمر. اختر شريحة أخرى أو أنشئ شريحة جديدة لتوزيع الفقرات.</p>';
+          } else if (!activeSlide.itemIds.length) {
+            orderList.innerHTML = '<p class="text-xs text-slate-600 py-1">لا توجد فقرات أو عناصر في هذه الشريحة حالياً. اختر أي فقرة من الجدول أدناه لإضافتها.</p>';
+          } else {
+            activeSlide.itemIds.forEach((id, pos) => {
+              const it = appState.extractedItems.find((x) => x.id === id);
+              if (!it) return;
+              const line = document.createElement('div');
+              line.className = 'flex items-center justify-between gap-2 bg-white rounded-xl border border-purple-200 px-3 py-2 text-xs shadow-2xs';
+
+              const label = document.createElement('span');
+              label.className = `strict-black-paragraph font-bold flex-1 break-words ${isLatinDominant(it.text) ? 'ltr-math' : ''}`;
+              label.textContent = it.kind === 'shape' ? `${pos + 1}. [شكل هندسي / Figure]` : `${pos + 1}. ${it.text}`;
+
+              const btns = document.createElement('div');
+              btns.className = 'flex items-center gap-1 shrink-0';
+
+              const directEdit = document.createElement('button');
+              directEdit.type = 'button';
+              directEdit.textContent = '✎ تعديل';
+              directEdit.className = 'px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold';
+              directEdit.addEventListener('click', () => openSingleItemModal(id));
+
+              const up = document.createElement('button');
+              up.type = 'button';
+              up.textContent = '↑';
+              up.className = 'w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800';
+              up.addEventListener('click', () => moveItemOrderInSlide(appState.activeSlideIndex, id, -1));
+
+              const down = document.createElement('button');
+              down.type = 'button';
+              down.textContent = '↓';
+              down.className = 'w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800';
+              down.addEventListener('click', () => moveItemOrderInSlide(appState.activeSlideIndex, id, 1));
+
+              const removeFromSlide = document.createElement('button');
+              removeFromSlide.type = 'button';
+              removeFromSlide.textContent = '✕';
+              removeFromSlide.className = 'w-6 h-6 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold';
+              removeFromSlide.addEventListener('click', () => toggleItemInSlide(appState.activeSlideIndex, id));
+
+              btns.appendChild(directEdit);
+              btns.appendChild(up);
+              btns.appendChild(down);
+              btns.appendChild(removeFromSlide);
+              line.appendChild(label);
+              line.appendChild(btns);
+              orderList.appendChild(line);
+            });
+          }
+        }
+
+        const tbody = document.getElementById('modifierItemsTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        appState.extractedItems.forEach((item, rIdx) => {
+          const assignedIndices = getAssignedSlideIndices(item.id);
+          const isUnassigned = assignedIndices.length === 0;
+          const tr = document.createElement('tr');
+          tr.className = isUnassigned ? 'bg-amber-50/70 hover:bg-amber-50' : 'bg-white hover:bg-slate-50';
+
+          const tdNum = document.createElement('td');
+          tdNum.className = 'py-2 px-3 text-center font-extrabold text-slate-800';
+          tdNum.textContent = String(rIdx + 1);
+          tr.appendChild(tdNum);
+
+          const tdType = document.createElement('td');
+          tdType.className = 'py-2 px-3';
+          const badge = document.createElement('span');
+          badge.className = 'no-underline-label inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold';
+          if (item.kind === 'shape') {
+            badge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-extrabold';
+            badge.textContent = 'Figure';
+          } else if (item.kind === 'paragraph') {
+            const ex = parseExempleLabelAndBody(item.text);
+            if (ex) {
+              const c = resolveTagColor(item);
+              badge.style.color = c;
+              badge.style.backgroundColor = `${c}18`;
+              badge.textContent = ex.label;
+            } else {
+              badge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-black text-[11px] font-extrabold';
+              badge.textContent = 'فقرة / Texte';
+            }
+          } else {
+            const c = resolveTagColor(item);
+            badge.style.color = c;
+            badge.style.backgroundColor = `${c}18`;
+            badge.textContent = item.kind === 'heading_roman' ? 'Titre I/II' : item.kind === 'heading_sub' ? 'Sous-titre' : 'Balise';
+          }
+          tdType.appendChild(badge);
+          tr.appendChild(tdType);
+
+          const tdText = document.createElement('td');
+          tdText.className = 'py-2 px-3 space-y-1';
+          if (item.kind === 'shape' && item.imageUrl) {
+            const img = document.createElement('img');
+            img.src = item.imageUrl;
+            img.alt = '';
+            img.className = 'h-11 w-auto rounded border border-slate-200 bg-white p-0.5';
+            tdText.appendChild(img);
+          } else {
+            const pTxt = document.createElement('p');
+            pTxt.className = `strict-black-paragraph text-xs sm:text-sm font-bold break-words ${isLatinDominant(item.text) ? 'ltr-math' : ''}`;
+            pTxt.textContent = item.text;
+            tdText.appendChild(pTxt);
+          }
+          if (isUnassigned) {
+            const unTag = document.createElement('span');
+            unTag.className = 'inline-block px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-extrabold';
+            unTag.textContent = 'غير مدرج في شريحة';
+            tdText.appendChild(unTag);
+          }
+          tr.appendChild(tdText);
+
+          const tdSlides = document.createElement('td');
+          tdSlides.className = 'py-2 px-3 space-y-1.5';
+
+          // Explicit slide dropdown selector + new slide option
+          const slideSel = document.createElement('select');
+          slideSel.className = 'w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-black';
+          const blankOpt = document.createElement('option');
+          blankOpt.value = '';
+          blankOpt.textContent = isUnassigned ? '— اختر شريحة —' : `الشريحة ${assignedIndices[0] + 1}`;
+          slideSel.appendChild(blankOpt);
+
+          appState.slides.forEach((_sl, sIdx) => {
+            const opt = document.createElement('option');
+            opt.value = String(sIdx);
+            opt.textContent = `الشريحة ${sIdx + 1}`;
+            if (assignedIndices.length === 1 && assignedIndices[0] === sIdx) {
+              opt.selected = true;
+            }
+            slideSel.appendChild(opt);
+          });
+
+          const newSlideOpt = document.createElement('option');
+          newSlideOpt.value = '__new__';
+          newSlideOpt.textContent = '+ شريحة جديدة';
+          slideSel.appendChild(newSlideOpt);
+
+          slideSel.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!val) return;
+            if (val === '__new__') assignItemToSingleSlide(-1, item.id);
+            else assignItemToSingleSlide(Number(val), item.id);
+          });
+          tdSlides.appendChild(slideSel);
+
+          // Multi-slide toggle pills
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-wrap gap-1';
+          appState.slides.forEach((sl, sIdx) => {
+            const active = sl.itemIds.includes(item.id);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = active
+              ? 'px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-extrabold'
+              : 'px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold';
+            pill.textContent = active ? `✓ شريحة ${sIdx + 1}` : `شريحة ${sIdx + 1}`;
+            pill.addEventListener('click', () => toggleItemInSlide(sIdx, item.id));
+            wrap.appendChild(pill);
+          });
+          tdSlides.appendChild(wrap);
+          tr.appendChild(tdSlides);
+
+          const tdEdit = document.createElement('td');
+          tdEdit.className = 'py-2 px-3 text-center space-y-1';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.textContent = '✎ تعديل';
+          editBtn.className = 'block w-full px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-extrabold';
+          editBtn.addEventListener('click', () => openSingleItemModal(item.id));
+          tdEdit.appendChild(editBtn);
+
+          if (!activeSlide.itemIds.includes(item.id)) {
+            const moveCurBtn = document.createElement('button');
+            moveCurBtn.type = 'button';
+            moveCurBtn.textContent = `← شريحة ${appState.activeSlideIndex + 1}`;
+            moveCurBtn.className = 'block w-full px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-extrabold';
+            moveCurBtn.addEventListener('click', () => assignItemToSingleSlide(appState.activeSlideIndex, item.id));
+            tdEdit.appendChild(moveCurBtn);
+          }
+
+          tr.appendChild(tdEdit);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderPresentationModeStage() {
+        if (!appState.presentationModeOpen) return;
+        const activeSlide = ensureActiveSlideIndex();
+        const total = appState.slides.length;
+        const counter = document.getElementById('presModeCounter');
+        const stage = document.getElementById('presentationModeStage');
+        if (counter) counter.textContent = `${appState.activeSlideIndex + 1} / ${total}`;
+        if (stage) {
+          stage.innerHTML = '';
+          stage.appendChild(buildSlideElement(activeSlide, appState.activeSlideIndex, total, false));
+        }
+      }
+
+      function openPresentationMode() {
+        appState.presentationModeOpen = true;
+        const ov = document.getElementById('presentationModeOverlay');
+        ov?.classList.remove('hidden');
+        ov?.classList.add('active');
+        renderPresentationModeStage();
+      }
+
+      function closePresentationMode() {
+        appState.presentationModeOpen = false;
+        const ov = document.getElementById('presentationModeOverlay');
+        ov?.classList.add('hidden');
+        ov?.classList.remove('active');
+      }
+
+      function renderScreenTwoAll() {
+        const activeSlide = ensureActiveSlideIndex();
+        const total = appState.slides.length;
+
+        const headerPill = document.getElementById('pptxPreviewHeaderPill');
+        if (headerPill) {
+          headerPill.textContent = `Aperçu du Cours PPTX • ${total} ${total === 1 ? 'diapositive' : 'diapositives'}`;
+        }
+
+        const dots = document.getElementById('screenTwoSlideDots');
+        if (dots) {
+          dots.innerHTML = '';
+          appState.slides.forEach((_sl, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const current = i === appState.activeSlideIndex;
+            b.className = current
+              ? 'px-2.5 py-1 rounded-full bg-purple-700 text-white text-xs font-extrabold shrink-0'
+              : 'px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold shrink-0';
+            b.textContent = `${i + 1}`;
+            b.addEventListener('click', () => {
+              appState.activeSlideIndex = i;
+              renderScreenTwoAll();
+            });
+            dots.appendChild(b);
+          });
+        }
+
+        const stage = document.getElementById('screenTwoActiveSlideContainer');
+        if (stage) {
+          stage.innerHTML = '';
+          stage.appendChild(buildSlideElement(activeSlide, appState.activeSlideIndex, total, false));
+        }
+
+        renderModifierChangerPanel();
+        renderPresentationModeStage();
+        renderPrintOutput();
+      }
+
+      function renderPrintOutput() {
+        const container = document.getElementById('printAllSlidesContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        appState.slides.forEach((sl, idx) => {
+          container.appendChild(buildSlideElement(sl, idx, appState.slides.length, true));
+        });
+      }
+
+      // ==================== SINGLE ITEM MODAL ====================
+      async function openSingleItemModal(itemId) {
+        const item = appState.extractedItems.find((x) => x.id === itemId);
+        if (!item) return;
+        appState.editingItemId = item.id;
+
+        const modalTitle = document.getElementById('singleItemModalTitle');
+        const textGroup = document.getElementById('singleItemTextInputGroup');
+        const typeColorGroup = document.getElementById('singleItemTypeColorGroup');
+        const ta = document.getElementById('singleItemTextArea');
+        const sel = document.getElementById('singleItemTypeSelect');
+        const col = document.getElementById('singleItemColorPicker');
+        const hint = document.getElementById('singleItemBodyLockHint');
+        const trimBox = document.getElementById('singleShapeTrimBox');
+
+        if (item.kind === 'shape') {
+          if (modalTitle) modalTitle.textContent = 'قص وتهذيب الشكل الهندسي';
+          textGroup?.classList.add('hidden');
+          typeColorGroup?.classList.add('hidden');
+          if (trimBox && item.imageUrl) {
+            trimBox.classList.remove('hidden');
+            trimCtxState.hasRect = false;
+            try {
+              trimCtxState.img = await loadImageFromSrc(item.imageUrl);
+            } catch (_e) {
+              trimCtxState.img = null;
+            }
+            paintTrimCanvas();
+          }
+        } else {
+          if (modalTitle) modalTitle.textContent = 'تعديل العنصر';
+          textGroup?.classList.remove('hidden');
+          typeColorGroup?.classList.remove('hidden');
+          trimBox?.classList.add('hidden');
+
+          if (ta) ta.value = item.text || '';
+          if (sel) sel.value = item.kind || 'paragraph';
+
+          const isBodyOnly = item.kind === 'paragraph' && !isExempleBlock(item.text);
+          if (col) {
+            col.value = resolveTagColor(item);
+            col.disabled = isBodyOnly;
+          }
+          if (hint) {
+            if (isBodyOnly) hint.classList.remove('hidden');
+            else hint.classList.add('hidden');
+          }
+        }
+
+        const modal = document.getElementById('singleItemModal');
+        modal?.classList.remove('hidden');
+        modal?.classList.add('flex');
+      }
+
+      function closeSingleItemModal() {
+        appState.editingItemId = null;
+        const modal = document.getElementById('singleItemModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      }
+
+      // ==================== EVENT WIRING ====================
+      function goNextSlide() {
+        if (appState.activeSlideIndex < appState.slides.length - 1) {
+          appState.activeSlideIndex++;
+          renderScreenTwoAll();
+        }
+      }
+
+      function goPrevSlide() {
+        if (appState.activeSlideIndex > 0) {
+          appState.activeSlideIndex--;
+          renderScreenTwoAll();
+        }
+      }
+
+      function wireEvents() {
+        document.getElementById('closeToastBtn')?.addEventListener('click', () => {
+          document.getElementById('globalToastBar')?.classList.add('hidden');
+        });
+
+        document.getElementById('openTemplateGalleryBtn')?.addEventListener('click', openTemplateGalleryModal);
+        document.getElementById('s2OpenGalleryBtn')?.addEventListener('click', openTemplateGalleryModal);
+        document.getElementById('closeTemplateGalleryX')?.addEventListener('click', closeTemplateGalleryModal);
+        document.getElementById('confirmTemplateGalleryBtn')?.addEventListener('click', () => {
+          appState.template = appState.pendingGalleryTemplate;
+          syncTemplateBadge();
+          closeTemplateGalleryModal();
+          if (appState.screen === 'pptx') renderScreenTwoAll();
+          showToast(`تم اختيار ${appState.template.replace('modele_', 'Modèle ')}.`);
+        });
+
+        document.getElementById('toggleExtractedTableBtn')?.addEventListener('click', () => {
+          appState.screenOneTableOpen = !appState.screenOneTableOpen;
+          renderScreenOneTable();
+        });
+        document.getElementById('s1AddTextItemBtn')?.addEventListener('click', () => {
+          const newId = 'new-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          appState.extractedItems.push({
+            id: newId,
+            kind: 'paragraph',
+            tagKey: null,
+            text: 'فقرة جديدة للدرس.',
+            color: null,
+          });
+          const sl = ensureActiveSlideIndex();
+          sl.itemIds.push(newId);
+          renderScreenOneTable();
+          renderScreenTwoAll();
+          openSingleItemModal(newId);
+        });
+        document.getElementById('s1RebuildSlidesBtn')?.addEventListener('click', () => {
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+          appState.activeSlideIndex = 0;
+          renderScreenOneTable();
+          renderScreenTwoAll();
+          showToast('تمت إعادة بناء الشرائح وفق القاعدة التسلسلية.');
+        });
+
+        document.getElementById('openColorsModalBtn')?.addEventListener('click', () => {
+          renderColorsModalContent();
+          const m = document.getElementById('colorsPickerModal');
+          m?.classList.remove('hidden');
+          m?.classList.add('flex');
+        });
+        document.getElementById('closeColorsModalX')?.addEventListener('click', () => {
+          const m = document.getElementById('colorsPickerModal');
+          m?.classList.add('hidden');
+          m?.classList.remove('flex');
+        });
+        document.getElementById('applyAndCloseColorsBtn')?.addEventListener('click', () => {
+          const m = document.getElementById('colorsPickerModal');
+          m?.classList.add('hidden');
+          m?.classList.remove('flex');
+          if (appState.screen === 'pptx') renderScreenTwoAll();
+          if (appState.screenOneTableOpen) renderScreenOneTable();
+          showToast('تم اعتماد ألوان العناوين والوسوم.');
+        });
+        document.getElementById('resetDefaultTagColorsBtn')?.addEventListener('click', () => {
+          appState.tagColors = createDefaultTagColors();
+          appState.extractedItems.forEach((it) => {
+            it.color = null;
+          });
+          renderColorsModalContent();
+          if (appState.screen === 'pptx') renderScreenTwoAll();
+          if (appState.screenOneTableOpen) renderScreenOneTable();
+          showToast('تمت استعادة الألوان الافتراضية لكل وسم.');
+        });
+
+        document.getElementById('openApiKeyModalBtn')?.addEventListener('click', () => {
+          document.getElementById('apiKeyCollapsiblePanel')?.classList.toggle('hidden');
+        });
+        document.getElementById('saveGeminiKeyBtn')?.addEventListener('click', () => {
+          const v = document.getElementById('geminiApiKeyInput')?.value || '';
+          saveStoredApiKey(v);
+          showToast(v.trim() ? 'تم حفظ مفتاح Gemini API.' : 'تم مسح المفتاح.');
+        });
+        document.getElementById('clearGeminiKeyBtn')?.addEventListener('click', () => {
+          saveStoredApiKey('');
+          showToast('تم حذف المفتاح.');
+        });
+
+        document.getElementById('pickCourseFilesBtn')?.addEventListener('click', () => {
+          document.getElementById('courseFileInput')?.click();
+        });
+        document.getElementById('courseFileInput')?.addEventListener('change', async (e) => {
+          await handleIncomingFiles(e.target.files);
+          e.target.value = '';
+        });
+
+        const dz = document.getElementById('mainUploadDropzone');
+        if (dz) {
+          dz.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dz.classList.add('bg-teal-50/60');
+          });
+          dz.addEventListener('dragleave', () => {
+            dz.classList.remove('bg-teal-50/60');
+          });
+          dz.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            dz.classList.remove('bg-teal-50/60');
+            await handleIncomingFiles(e.dataTransfer?.files);
+          });
+        }
+
+        document.addEventListener('paste', async (e) => {
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          const files = [];
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (it.type && (ALLOWED_IMAGE_MIMES.has(it.type.toLowerCase()) || it.type.toLowerCase() === 'application/pdf')) {
+              const f = it.getAsFile();
+              if (f) files.push(f);
+            }
+          }
+          if (files.length) await handleIncomingFiles(files);
+        });
+
+        document.getElementById('trySampleLessonBtn')?.addEventListener('click', () => {
+          appState.lessonTitle = "Médiatrices d'un triangle & Hauteurs d'un triangle";
+          appState.extractedItems = createSampleLessonItems();
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+          appState.activeSlideIndex = 0;
+          const tf = document.getElementById('lessonTitleField');
+          if (tf) tf.value = appState.lessonTitle;
+          switchToScreen('pptx');
+          showToast(`تم توليد ${appState.slides.length} شرائح من الدرس الجاهز.`);
+        });
+
+        document.getElementById('clearUploadedFilesBtn')?.addEventListener('click', () => {
+          appState.uploadedFiles = [];
+          renderAttachedFilesList();
+          setAnalyseStatus('تم مسح الملفات المرفقة.');
+        });
+
+        const titleField = document.getElementById('lessonTitleField');
+        if (titleField) {
+          titleField.value = appState.lessonTitle;
+          titleField.addEventListener('input', (e) => {
+            appState.lessonTitle = e.target.value;
+            if (appState.screen === 'pptx') renderScreenTwoAll();
+          });
+        }
+
+        document.getElementById('runAnalyseBtn')?.addEventListener('click', runAnalyseWorkflow);
+
+        document.getElementById('backToAnalyseBtn')?.addEventListener('click', () => switchToScreen('analyse'));
+        document.getElementById('openPresentationModeBtn')?.addEventListener('click', openPresentationMode);
+        document.getElementById('exitPresentationModeBtn')?.addEventListener('click', closePresentationMode);
+        document.getElementById('presPrevBtn')?.addEventListener('click', goPrevSlide);
+        document.getElementById('presNextBtn')?.addEventListener('click', goNextSlide);
+
+        document.getElementById('downloadPdfPillBtn')?.addEventListener('click', triggerPdfExport);
+        document.getElementById('downloadPptxPillBtn')?.addEventListener('click', triggerPptxDownload);
+        document.getElementById('toggleModifierChangerBtn')?.addEventListener('click', () => {
+          appState.modifierOpen = !appState.modifierOpen;
+          renderModifierChangerPanel();
+        });
+        document.getElementById('closeModifierPanelBtn')?.addEventListener('click', () => {
+          appState.modifierOpen = false;
+          renderModifierChangerPanel();
+        });
+        document.getElementById('panelAddSlideBtn')?.addEventListener('click', addSlideFromEditor);
+        document.getElementById('panelAddSlideForAssignBtn')?.addEventListener('click', addSlideFromEditor);
+        document.getElementById('deleteCurrentSlideBtn')?.addEventListener('click', deleteCurrentSlideInEditor);
+        document.getElementById('reAutoGroupBtn')?.addEventListener('click', () => {
+          appState.slides = buildSequentialSlides(appState.extractedItems);
+          appState.activeSlideIndex = 0;
+          renderScreenTwoAll();
+          renderScreenOneTable();
+          showToast('تم إعادة تجميع الشرائح تلقائياً وفق القاعدة.');
+        });
+
+        document.getElementById('pptxPrevSlideBtn')?.addEventListener('click', goPrevSlide);
+        document.getElementById('pptxNextSlideBtn')?.addEventListener('click', goNextSlide);
+
+        document.addEventListener('keydown', (e) => {
+          if (!appState.presentationModeOpen) return;
+          if (e.key === 'Escape') closePresentationMode();
+          else if (e.key === 'ArrowRight') goNextSlide();
+          else if (e.key === 'ArrowLeft') goPrevSlide();
+        });
+
+        document.getElementById('singleItemTypeSelect')?.addEventListener('change', (e) => {
+          const txtVal = document.getElementById('singleItemTextArea')?.value || '';
+          const isBodyOnly = e.target.value === 'paragraph' && !isExempleBlock(txtVal);
+          const col = document.getElementById('singleItemColorPicker');
+          const hint = document.getElementById('singleItemBodyLockHint');
+          if (col) col.disabled = isBodyOnly;
+          if (hint) {
+            if (isBodyOnly) hint.classList.remove('hidden');
+            else hint.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('resetSingleItemColorBtn')?.addEventListener('click', () => {
+          if (!appState.editingItemId) return;
+          const it = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+          if (it) {
+            it.color = null;
+            const col = document.getElementById('singleItemColorPicker');
+            if (col) col.value = resolveTagColor(it);
+          }
+        });
+
+        document.getElementById('saveSingleItemModalBtn')?.addEventListener('click', () => {
+          if (!appState.editingItemId) return;
+          const it = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+          if (it) {
+            if (it.kind === 'shape') {
+              it.text = '';
+            } else {
+              const nextText = document.getElementById('singleItemTextArea')?.value ?? it.text;
+              let nextKind = document.getElementById('singleItemTypeSelect')?.value || it.kind;
+              if (nextKind === 'category_header' && isExempleBlock(nextText)) {
+                nextKind = 'paragraph';
+              }
+              it.text = nextText;
+              it.kind = nextKind;
+              const pickedColor = document.getElementById('singleItemColorPicker')?.value || null;
+              if (nextKind === 'paragraph') {
+                it.tagKey = null;
+                it.color = isExempleBlock(nextText) ? pickedColor : null;
+              } else if (nextKind === 'category_header') {
+                it.tagKey = detectTagKey(nextText);
+                it.color = pickedColor;
+              } else if (nextKind === 'heading_roman') {
+                it.tagKey = 'heading_main';
+                it.color = pickedColor;
+              } else if (nextKind === 'heading_sub') {
+                it.tagKey = 'heading_sub';
+                it.color = pickedColor;
+              } else {
+                it.color = null;
+              }
+            }
+          }
+          closeSingleItemModal();
+          renderScreenTwoAll();
+          renderScreenOneTable();
+        });
+
+        document.getElementById('confirmSingleShapeTrimBtn')?.addEventListener('click', confirmShapeTrim);
+        document.getElementById('cancelSingleItemModalBtn')?.addEventListener('click', closeSingleItemModal);
+        document.getElementById('closeSingleItemModalX')?.addEventListener('click', closeSingleItemModal);
+
+        let sx = 0;
+        const bindSwipe = (el) => {
+          if (!el) return;
+          el.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length) sx = e.touches[0].clientX;
+          }, { passive: true });
+          el.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            if (Math.abs(dx) > 45) {
+              if (dx > 0) goNextSlide();
+              else goPrevSlide();
+            }
+          }, { passive: true });
+        };
+        bindSwipe(document.getElementById('screenTwoActiveSlideContainer'));
+        bindSwipe(document.getElementById('presentationModeStage'));
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        loadStoredApiKey();
+        const contentSlides = buildSequentialSlides(appState.extractedItems);
+        appState.slides = [{ id: 'slide-cover-1', isCoverTitle: true, itemIds: [] }, ...contentSlides];
+        appState.activeSlideIndex = 0;
+        syncTemplateBadge();
+        wireEvents();
+        initTrimCanvasListeners();
+        renderAttachedFilesList();
+        renderScreenTwoAll();
+      });
+    })();
+  </script>
+</body>
+</html>
