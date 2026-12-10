@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de Cours — استخراج وتنسيق الدروس</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --font-ar: 'Cairo', 'Inter', sans-serif;
+      --font-latin: 'Inter', 'Cairo', sans-serif;
+      --slide-font-size: 14pt;
+      --slide-font-num: 14;
+      --slide-valign: flex-start;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ar);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(251, 146, 60, 0.32), transparent 36%),
+        radial-gradient(circle at 92% 16%, rgba(168, 85, 247, 0.24), transparent 38%),
+        radial-gradient(circle at 85% 88%, rgba(244, 114, 182, 0.28), transparent 42%),
+        radial-gradient(circle at 15% 86%, rgba(251, 191, 36, 0.26), transparent 40%),
+        #fbf4ea;
+      color: #1e1b4b;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .pastel-shell {
+      background: rgba(255, 251, 245, 0.94);
+      border-radius: 28px;
+      border: 2.5px solid transparent;
+      background-image:
+        linear-gradient(rgba(255, 251, 245, 0.96), rgba(255, 251, 245, 0.96)),
+        linear-gradient(135deg, #fb923c, #ec4899, #8b5cf6);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 18px 40px -18px rgba(76, 29, 149, 0.18);
+    }
+
+    .grad-btn-primary {
+      background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.45);
+    }
+    .grad-btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .grad-btn-warm {
+      background: linear-gradient(90deg, #f97316 0%, #f43f5e 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.4);
+    }
+    .grad-btn-warm:hover {
+      filter: brightness(1.05);
+    }
+
+    .grad-btn-violet {
+      background: linear-gradient(90deg, #7c3aed 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.4);
+    }
+    .grad-btn-violet:hover {
+      filter: brightness(1.05);
+    }
+
+    /* 16:9 Slide viewport container */
+    .slide-canvas-wrapper {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-width: 960px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.18);
+      border: 1.5px solid #e2e8f0;
+      --slide-px-per-pt: 0.9;
+    }
+
+    .slide-inner-safe-area {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      left: 8%;
+      right: 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: var(--slide-valign, flex-start);
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .slide-cover-safe-area {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      left: 8%;
+      right: 8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .slide-cover-title {
+      color: #dc2626 !important;
+      font-size: calc(32 * var(--slide-px-per-pt) * 1px);
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .slide-content-flow {
+      direction: ltr;
+      text-align: left;
+      font-family: Arial, 'Inter', sans-serif;
+      font-size: calc(var(--slide-font-num, 14) * var(--slide-px-per-pt) * 1px) !important;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      gap: calc(6 * var(--slide-px-per-pt) * 1px);
+      overflow: hidden;
+    }
+
+    .slide-unified-block {
+      display: flex;
+      flex-direction: column;
+      gap: calc(2 * var(--slide-px-per-pt) * 1px);
+      margin: 0;
+    }
+
+    .slide-item-roman {
+      font-size: calc(var(--slide-font-num, 14) * var(--slide-px-per-pt) * 1px) !important;
+      font-weight: 700;
+      line-height: 1.22;
+      margin: 0;
+    }
+
+    .slide-item-paragraph {
+      font-size: calc(var(--slide-font-num, 14) * var(--slide-px-per-pt) * 1px) !important;
+      font-weight: 400;
+      line-height: 1.25;
+      margin: 0;
+      word-break: break-word;
+      white-space: pre-line;
+    }
+
+    .katex { font-size: 1.12em; text-indent: 0; }
+    .slide-item-roman .katex { font-weight: 400; }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .math-frac-num {
+      border-bottom: 1.2px solid currentColor;
+      padding: 0 3px 1px;
+      display: block;
+      text-align: center;
+    }
+    .math-frac-den {
+      padding: 1px 3px 0;
+      display: block;
+      text-align: center;
+    }
+
+    .slide-shape-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2px 0;
+    }
+
+    .slide-shape-box img {
+      max-width: 230px !important;
+      max-height: calc(var(--slide-font-num, 14) * var(--slide-px-per-pt) * 1.28 * 4 * 1px) !important;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    /* Fullscreen presentation overlay */
+    .presentation-overlay {
+      position: fixed;
+      inset: 0;
+      background: #090d16;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .presentation-overlay.active {
+      display: flex;
+    }
+    .presentation-overlay .slide-canvas-wrapper {
+      max-width: min(94vw, calc(86vh * 16 / 9));
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      body > :not(#print-slides-container) {
+        display: none !important;
+      }
+      #print-slides-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .print-slide-page {
+        width: 297mm;
+        height: 167.0625mm;
+        max-width: 100vw;
+        max-height: 56.25vw;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff !important;
+        box-sizing: border-box;
+      }
+      .print-slide-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-slide-page .math-frac {
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        vertical-align: middle !important;
+        line-height: 1.05 !important;
+      }
+      .print-slide-page .math-frac-num {
+        border-bottom: 1.25px solid currentColor !important;
+        padding: 0 3px 1px !important;
+        display: block !important;
+      }
+      .print-slide-page .math-frac-den {
+        padding: 1px 3px 0 !important;
+        display: block !important;
+      }
+      @page {
+        size: 297mm 167.0625mm landscape;
+        margin: 0;
+      }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Brand Header -->
+  <header class="max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-5 pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 19.5V6.5a2 2 0 0 1 2-2c2.5 0 5.5 1 8 2.5 2.5-1.5 5.5-2.5 8-2.5a2 2 0 0 1 2 2v13c-2.5 0-5.5 1-8 2.5-2.5-1.5-5.5-2.5-8-2.5a2 2 0 0 1-2 2z"/>
+            <path d="M12 7v15"/>
+            <path d="m18 3 1.5 2L22 3"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight truncate" dir="ltr" style="text-align:right;">
+            Générateur de Cours
+          </h1>
+          <p class="text-[11px] sm:text-sm font-semibold text-slate-600 mt-0.5 leading-snug">
+            تحويل الدروس والتمارين إلى عروض جاهزة للعرض.
+          </p>
+        </div>
+      </div>
+
+      <!-- Single API Key Pill Button -->
+      <div class="flex items-center shrink-0">
+        <button
+          type="button"
+          data-action="open-api-modal"
+          class="px-3.5 py-2 rounded-full bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 text-white text-xs sm:text-sm font-extrabold shadow-md flex items-center gap-1.5 hover:brightness-105 transition whitespace-nowrap"
+        >
+          <span>🔑</span>
+          <span>مفتاح API</span>
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-200 inline-block"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Font Size Bar on Preview Screen -->
+    <div id="header-font-bar" class="hidden mt-3 flex justify-end">
+      <div class="inline-flex items-center gap-2 bg-white/95 border border-purple-200 rounded-full px-3.5 py-1.5 shadow-sm">
+        <span class="text-xs font-extrabold text-slate-800">حجم الخط</span>
+        <button
+          type="button"
+          data-action="font-step"
+          data-step="1"
+          class="w-6 h-6 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold text-sm flex items-center justify-center transition"
+          title="تكبير الخط"
+        >+</button>
+        <span id="active-font-readout" class="text-xs font-extrabold text-indigo-700 min-w-[34px] text-center">14pt</span>
+        <button
+          type="button"
+          data-action="font-step"
+          data-step="-1"
+          class="w-6 h-6 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold text-sm flex items-center justify-center transition"
+          title="تصغير الخط"
+        >−</button>
+      </div>
+    </div>
+
+    <!-- Vertical Alignment Bar on Preview Screen -->
+    <div id="header-valign-bar" class="hidden mt-2 flex justify-end">
+      <div class="inline-flex items-center gap-1.5 bg-white/95 border border-purple-200 rounded-full px-3.5 py-1.5 shadow-sm">
+        <span class="text-xs font-extrabold text-slate-800">مكان الفقرات</span>
+        <button type="button" data-action="set-valign" data-v="top" id="valign-top" class="px-2.5 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold transition">أعلى</button>
+        <button type="button" data-action="set-valign" data-v="center" id="valign-center" class="px-2.5 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold transition">وسط</button>
+        <button type="button" data-action="set-valign" data-v="bottom" id="valign-bottom" class="px-2.5 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold transition">أسفل</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-2 pb-8">
+
+    <!-- =========================================================
+         STAGE 1: UPLOAD, LESSON TITLE & ANALYSE
+         ========================================================= -->
+    <section id="stage-upload" class="space-y-4">
+      <div class="pastel-shell p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-700">إعداد ملفات الدرس وعنوانه</span>
+          <button
+            type="button"
+            data-action="clear-all"
+            class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center shadow-md hover:brightness-105 transition"
+            title="مسح الكل"
+          >🗑</button>
+        </div>
+
+        <input
+          type="file"
+          id="file-input"
+          accept="image/png,image/jpeg,image/webp,application/pdf"
+          multiple
+          class="hidden"
+        />
+
+        <!-- Drop / Click / Paste Zone -->
+        <div
+          id="drop-zone"
+          class="border-2 border-dashed border-slate-400/80 hover:border-purple-500 bg-white/60 hover:bg-purple-50/40 rounded-2xl p-6 text-center cursor-pointer transition space-y-2"
+        >
+          <div class="w-12 h-12 mx-auto text-rose-400 flex items-center justify-center">
+            <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900">
+            اسحب وأفلت صور الدرس أو ملفات PDF هنا
+          </p>
+          <p class="text-xs font-semibold text-slate-600">
+            أو انقر للاختيار، أو الصق مباشرة عبر <span class="font-mono font-bold">Ctrl+V</span>
+          </p>
+        </div>
+
+        <!-- Uploaded Count Banner -->
+        <div id="uploaded-count-banner" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex items-center justify-between gap-2">
+          <span id="uploaded-count-text" class="text-sm font-extrabold text-indigo-950"></span>
+          <span class="text-xs font-bold text-indigo-700">جاهزة للتحليل</span>
+        </div>
+
+        <!-- Lesson Title Input -->
+        <div class="space-y-1.5">
+          <label for="lesson-title-input" class="block text-xs sm:text-sm font-extrabold text-slate-800">
+            عنوان الدرس
+          </label>
+          <input
+            type="text"
+            id="lesson-title-input"
+            placeholder="اكتب عنوان الدرس هنا..."
+            class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm font-bold text-slate-900 transition"
+          />
+        </div>
+
+        <!-- Single Analyse Button -->
+        <button
+          type="button"
+          id="btn-analyse"
+          data-action="start-extraction"
+          class="w-full py-3.5 rounded-2xl grad-btn-primary text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition"
+        >
+          <span>⚡</span>
+          <span>Analyse</span>
+        </button>
+
+        <!-- Extraction Progress -->
+        <div id="progress-wrapper" class="hidden bg-white/90 border border-purple-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold text-purple-950">
+            <span id="progress-status-text">جاري تحليل الصور...</span>
+            <span id="progress-percent-text">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+            <div id="progress-bar-fill" class="h-full grad-btn-primary rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: PREVIEW ("معاينة الشرائح") WITH BOTTOM ITEM BUTTONS
+         ========================================================= -->
+    <section id="stage-preview" class="hidden space-y-4">
+      <div class="pastel-shell p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 text-center flex-1">
+            معاينة الشرائح
+          </h2>
+          <button
+            type="button"
+            data-action="back-to-upload"
+            class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 transition"
+          >
+            ← رفع صور
+          </button>
+        </div>
+
+        <!-- Inner Slide Card -->
+        <div class="bg-[#fbf4ea] border border-orange-200/80 rounded-2xl p-3 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-600">
+            <span id="slide-counter-badge">الشريحة 1 / 4</span>
+            <button
+              type="button"
+              data-action="start-fullscreen"
+              class="text-purple-700 hover:underline font-bold"
+            >
+              عرض ملء الشاشة ⛶
+            </button>
+          </div>
+
+          <div id="active-slide-stage" class="slide-canvas-wrapper"></div>
+        </div>
+
+        <!-- Bottom Item Buttons Row -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-600">
+            اضغط على عنصر من الأسفل لتحديده، ثم اضغط «تعديل» (أو انقره مباشرة):
+          </div>
+          <div id="bottom-items-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Previous / Next Navigation Row -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            data-action="prev-slide"
+            class="py-2.5 rounded-2xl grad-btn-primary text-xs sm:text-sm font-extrabold transition"
+          >
+            &lt; السابق
+          </button>
+          <button
+            type="button"
+            data-action="next-slide"
+            class="py-2.5 rounded-2xl grad-btn-warm text-xs sm:text-sm font-extrabold transition"
+          >
+            التالي &gt;
+          </button>
+        </div>
+
+        <!-- Edit / Delete / Undo / Add Paragraph / Add & Analyse Image Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button
+            type="button"
+            data-action="open-edit-selected"
+            class="py-2.5 rounded-2xl grad-btn-violet text-xs font-extrabold flex items-center justify-center gap-1 transition"
+          >
+            <span>✎</span>
+            <span>تعديل</span>
+          </button>
+          <button
+            type="button"
+            data-action="delete-active-slide"
+            class="py-2.5 rounded-2xl grad-btn-warm text-xs font-extrabold flex items-center justify-center gap-1 transition"
+          >
+            <span>🗑</span>
+            <span>حذف</span>
+          </button>
+          <button
+            type="button"
+            id="btn-undo-last"
+            data-action="undo-last-action"
+            class="py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm hover:brightness-105 disabled:opacity-40 transition"
+          >
+            <span>↩</span>
+            <span>رجوع</span>
+          </button>
+          <button
+            type="button"
+            data-action="add-paragraph-here"
+            class="py-2.5 rounded-2xl bg-gradient-to-r from-orange-400 to-rose-400 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm hover:brightness-105 transition"
+          >
+            <span>إضافة فقرة</span>
+            <span>+</span>
+          </button>
+          <button
+            type="button"
+            data-action="open-add-analyse-image"
+            class="col-span-2 sm:col-span-1 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm hover:brightness-105 transition"
+          >
+            <span>🖼</span>
+            <span>تحليل صورة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Outer Bottom Row -->
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          data-action="export-pptx"
+          class="py-3.5 rounded-2xl grad-btn-violet text-sm font-extrabold flex items-center justify-center gap-2 transition"
+        >
+          <span>📊</span>
+          <span>تحميل PPTX</span>
+        </button>
+        <button
+          type="button"
+          data-action="print-slides"
+          class="py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-md hover:brightness-105 transition"
+        >
+          <span>🖨️</span>
+          <span>طباعة العرض</span>
+        </button>
+        <button
+          type="button"
+          data-action="add-slide-here"
+          class="col-span-2 py-3 rounded-2xl grad-btn-warm text-sm font-extrabold flex items-center justify-center gap-1.5 transition"
+        >
+          <span>أضف شريحة</span>
+          <span>+</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       POPUP MODAL: EDIT ITEM
+       ========================================================= -->
+  <div id="modal-edit-item" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="pastel-shell max-w-lg w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-purple-200/70 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">✎ تعديل العنصر واللون والشكل والشريحة</h3>
+        <button type="button" data-action="close-edit-modal" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold shadow-sm">✕</button>
+      </div>
+
+      <!-- Header / Tag + Color -->
+      <div class="bg-white/90 rounded-2xl border border-purple-100 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="edit-header-input" class="text-xs font-extrabold text-slate-800">
+            العنوان / الوسم (مثل Propriété أو عنوان فرعي)
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-600">لون الخانة:</span>
+            <input type="color" id="edit-header-color" value="#ea580c" class="w-8 h-7 rounded cursor-pointer border border-slate-300 bg-white" />
+          </div>
+        </div>
+        <input
+          type="text"
+          id="edit-header-input"
+          dir="ltr"
+          placeholder="مثال: Propriété : أو V) - Centre de gravité"
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-purple-500 outline-none text-xs font-bold"
+        />
+      </div>
+
+      <!-- Body Paragraph + Color -->
+      <div class="bg-white/90 rounded-2xl border border-purple-100 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="edit-body-input" class="text-xs font-extrabold text-slate-800">
+            الفقرة التي تحتها
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-600">لون الفقرة:</span>
+            <input type="color" id="edit-body-color" value="#000000" class="w-8 h-7 rounded cursor-pointer border border-slate-300 bg-white" />
+          </div>
+        </div>
+        <textarea
+          id="edit-body-input"
+          rows="3"
+          dir="ltr"
+          placeholder="اكتب نص الفقرة هنا..."
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-purple-500 outline-none text-xs font-semibold"
+        ></textarea>
+      </div>
+
+      <!-- Shape Box -->
+      <div id="edit-shape-box" class="bg-white/90 rounded-2xl border border-purple-100 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800">الشكل الهندسي (قص / تكبير / تصغير)</span>
+          <span id="edit-shape-scale-label" class="text-xs font-extrabold text-purple-700">100%</span>
+        </div>
+
+        <div id="edit-shape-preview-wrap" class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2 flex items-center justify-center min-h-[76px]">
+          <img id="edit-shape-img" src="" alt="" class="max-h-24 w-auto object-contain rounded" />
+          <span id="edit-no-shape-msg" class="text-xs font-semibold text-slate-400">لا يوجد شكل مرتبط بهذا العنصر</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-action="open-crop-selected"
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+          >
+            ✂️ قص الشكل
+          </button>
+          <button
+            type="button"
+            data-action="shape-scale-step"
+            data-delta="15"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+          >
+            + تكبير الشكل
+          </button>
+          <button
+            type="button"
+            data-action="shape-scale-step"
+            data-delta="-15"
+            class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition"
+          >
+            − تصغير الشكل
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <button
+            type="button"
+            data-action="pick-edit-shape"
+            class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition"
+          >
+            🖼 تغيير / إضافة شكل
+          </button>
+          <button
+            type="button"
+            data-action="remove-edit-shape"
+            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+          >
+            🗑 حذف الشكل
+          </button>
+          <input type="file" id="edit-shape-file-input" accept="image/*" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Move Item to Slide -->
+      <div class="bg-white/90 rounded-2xl border border-purple-100 p-3.5 space-y-1.5">
+        <label for="edit-target-slide-select" class="block text-xs font-extrabold text-slate-800">
+          نقل العنصر كاملاً إلى شريحة:
+        </label>
+        <select
+          id="edit-target-slide-select"
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-900 outline-none focus:border-purple-500"
+        ></select>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          data-action="delete-editing-item"
+          class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition"
+        >
+          🗑 حذف العنصر
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-action="close-edit-modal"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700"
+          >
+            إلغاء
+          </button>
+          <button
+            type="button"
+            data-action="save-edit-modal"
+            class="px-5 py-2 rounded-xl grad-btn-primary text-xs font-extrabold"
+          >
+            حفظ التعديلات
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       POPUP MODAL: SHAPE CROP
+       ========================================================= -->
+  <div id="modal-crop-shape" class="fixed inset-0 bg-slate-900/70 z-[10000] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">✂️ قص الشكل الهندسي</h3>
+        <button type="button" data-action="close-crop-modal" class="w-8 h-8 rounded-lg hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">اسحب فوق الشكل لتحديد الجزء المطلوب قصه ثم اضغط «تطبيق القص».</p>
+      <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 flex items-center justify-center overflow-hidden select-none">
+        <div id="crop-stage-wrapper" class="relative inline-block cursor-crosshair touch-none">
+          <img id="crop-target-image" src="" alt="" draggable="false" class="max-h-[300px] max-w-full block rounded select-none" />
+          <div id="crop-selection-rect" class="hidden absolute border-2 border-indigo-600 bg-indigo-500/20 pointer-events-none"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-action="close-crop-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">إلغاء</button>
+        <button type="button" data-action="apply-shape-crop" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">تطبيق القص</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       POPUP MODAL: ADD & ANALYSE EXTRA IMAGE IN PREVIEW
+       ========================================================= -->
+  <div id="modal-add-analyse-image" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="pastel-shell max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-purple-200/70 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">🖼 إضافة وتحليل صورة (تُضاف في الأخير)</h3>
+        <button type="button" data-action="close-add-image-modal" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed">
+        الصق صورة مباشرة بـ <span class="font-mono font-bold">Ctrl+V</span> أو اختر ملف صورة، وسيتم تحليلها وإضافة عناصرها في آخر العرض لتعديل مكانها كما تشاء.
+      </p>
+      <input type="file" id="extra-image-file-input" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      <div
+        id="extra-image-drop-box"
+        class="border-2 border-dashed border-purple-300 hover:border-purple-600 bg-white/80 rounded-2xl p-4 text-center cursor-pointer transition space-y-2"
+      >
+        <p class="text-xs font-extrabold text-slate-800">انقر لاختيار صورة أو الصق صورة هنا (Ctrl+V)</p>
+        <div id="extra-image-preview-wrap" class="hidden pt-1">
+          <img id="extra-image-preview-img" src="" alt="" class="max-h-36 mx-auto rounded-xl border border-slate-200 object-contain" />
+        </div>
+      </div>
+      <div id="extra-image-status" class="hidden text-xs font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2"></div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-action="close-add-image-modal" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">إلغاء</button>
+        <button type="button" id="btn-confirm-analyse-extra-image" data-action="confirm-analyse-extra-image" class="px-5 py-2 rounded-xl grad-btn-primary text-xs font-extrabold">
+          ⚡ تحليل وإضافة للأخير
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       POPUP MODAL: API KEY
+       ========================================================= -->
+  <div id="modal-api-key" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="pastel-shell max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-purple-200/70 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">🔑 مفتاح Gemini API</h3>
+        <button type="button" data-action="close-api-modal" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed">
+        أدخل مفتاح API الخاص بك لاستخراج الصور والكسور والأشكال الهندسية بدقة.
+      </p>
+      <input
+        type="password"
+        id="api-key-input"
+        dir="ltr"
+        placeholder="AIzaSy..."
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-mono outline-none focus:border-purple-500"
+      />
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" data-action="clear-api-key" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">مسح</button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="close-api-modal" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">إلغاء</button>
+          <button type="button" data-action="save-api-key" class="px-4 py-2 rounded-xl grad-btn-primary text-xs font-extrabold">حفظ المفتاح</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Overlay -->
+  <div id="fullscreen-overlay" class="presentation-overlay">
+    <div id="fullscreen-slide-stage" class="slide-canvas-wrapper"></div>
+    <div class="mt-4 flex items-center gap-3 bg-slate-900/90 border border-slate-700 px-4 py-2 rounded-2xl text-white">
+      <button type="button" data-action="prev-slide" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">السابق</button>
+      <span id="fullscreen-counter" class="text-xs font-bold">1 / 4</span>
+      <button type="button" data-action="next-slide" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">التالي</button>
+      <button type="button" data-action="exit-fullscreen" class="px-3 py-1.5 rounded-xl bg-rose-600 text-xs font-bold">إغلاق ✕</button>
+    </div>
+  </div>
+
+  <div id="print-slides-container" class="hidden"></div>
+
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900 text-white px-5 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-all duration-300"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const MAX_ITEMS_PER_SLIDE = 4;
+      const BATCH_SIZE = 4;
+      const STORAGE_API_KEY = 'lesson_studio_gemini_api_key_v1';
+      const MIN_FONT_PT = 6;
+      const MAX_FONT_PT = 28;
+      const DEFAULT_FONT_PT = 14;
+
+      const TAG_CONFIG = {
+        exemple: { label: 'Exemple :', color: '#0284c7', arName: 'Exemple' },
+        definition: { label: 'Définition :', color: '#0ea5e9', arName: 'Définition' },
+        propriete: { label: 'Propriété :', color: '#ea580c', arName: 'Propriété' },
+        activite: { label: 'Activité :', color: '#0d9488', arName: 'Activité' },
+        regle: { label: 'Règle :', color: '#db2777', arName: 'Règle' },
+        application: { label: "Exercice d'application :", color: '#7c3aed', arName: 'Application' },
+        cas_particulier: { label: 'Cas particulier :', color: '#b45309', arName: 'Cas particulier' },
+        remarque: { label: 'Remarque :', color: '#78350f', arName: 'Remarque' },
+      };
+
+      const UNICODE_FRACTION_MAP = {
+        '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4',
+        '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6',
+        '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8',
+      };
+
+      // Generate a crisp inline SVG diagram for the sample triangle gravity center slide
+      function createSampleTriangleDataUrl() {
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="320" height="190" viewBox="0 0 320 190">
+            <rect width="320" height="190" fill="#ffffff"/>
+            <polygon points="160,18 45,162 275,162" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <line x1="160" y1="18" x2="160" y2="162" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="45" y1="162" x2="217.5" y2="90" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="275" y1="162" x2="102.5" y2="90" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <circle cx="160" cy="114" r="4" fill="#dc2626"/>
+            <text x="155" y="13" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+            <text x="30" y="172" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+            <text x="282" y="172" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+            <text x="168" y="112" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">G</text>
+            <text x="155" y="178" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0284c7">M</text>
+          </svg>
+        `.trim();
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const SAMPLE_ITEMS = [
+        {
+          id: 'sample-1',
+          kind: 'heading_roman',
+          tagKey: null,
+          headerText: 'V) - Centre de gravité d’un triangle',
+          headerKind: 'heading_roman',
+          headerColor: '#dc2626',
+          text: '',
+          bodyColor: '#000000',
+          imageDataUrl: null,
+          shapeScale: 100,
+          seqOrder: 1,
+        },
+        {
+          id: 'sample-2',
+          kind: 'tag_paragraph',
+          tagKey: 'propriete',
+          headerText: 'Propriété :',
+          headerKind: 'tag',
+          headerColor: '#ea580c',
+          text: 'Le centre de gravité d’un triangle est situé au deux tiers 2/3 , à partir du sommet de chaque segment médiane.\nAlors: AG = 2/3 AM et GM = 1/3 AM',
+          bodyColor: '#000000',
+          imageDataUrl: createSampleTriangleDataUrl(),
+          shapeScale: 100,
+          seqOrder: 2,
+        },
+        {
+          id: 'sample-3',
+          kind: 'tag_paragraph',
+          tagKey: 'application',
+          headerText: "Exercice d'application :",
+          headerKind: 'tag',
+          headerColor: '#7c3aed',
+          text: 'ABC un triangle, tel que: AC = 7cm ; AB = 12cm et BC = 8cm.\nConstruire les médianes du triangle ABC et placer le centre de gravité G.',
+          bodyColor: '#000000',
+          imageDataUrl: null,
+          shapeScale: 100,
+          seqOrder: 3,
+        },
+      ];
+
+      const appState = {
+        view: 'upload', // Open on clean upload/setup screen; switches to 'preview' automatically right when extraction finishes
+        lessonTitle: 'Droites remarquables dans un triangle',
+        apiKey: localStorage.getItem(STORAGE_API_KEY) || '',
+        slideFontSizePt: DEFAULT_FONT_PT,
+        slideVAlign: 'top',
+        uploadedFiles: [],
+        extractedItems: SAMPLE_ITEMS.map((x) => ({ ...x })),
+        slides: [],
+        activeSlideIndex: 1,
+        selectedItemId: 'sample-2',
+        editingItemId: null,
+        croppingItemId: null,
+        cropRectNorm: null,
+        isExtracting: false,
+        pendingExtraImageDataUrl: null,
+        undoStack: [],
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'pointer-events-none');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'pointer-events-none');
+          el.classList.remove('opacity-100');
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================
+      // MATH & FRACTION NORMALIZATION
+      // =========================================================
+      function normalizeMathAndSpaces(text, preserveLineBreaks = true) {
+        let s = String(text || '')
+          .replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, ' ')
+          .replace(/\r\n?/g, '\n');
+
+        s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, g) => '$' + g + '$')
+             .replace(/\\\[([\s\S]+?)\\\]/g, (m, g) => '$' + g + '$');
+        const mathStore = [];
+        s = s.replace(/\$\$([^$]+)\$\$|\$([^$\n]+)\$/g, (m, a, b) => {
+          mathStore.push('$' + (a !== undefined ? a : b).trim() + '$');
+          return '\uE000' + (mathStore.length - 1) + '\uE001';
+        });
+        const restoreMath = (str) => str.replace(/\uE000(\d+)\uE001/g, (m, i) => mathStore[Number(i)]);
+
+        for (const [uni, ascii] of Object.entries(UNICODE_FRACTION_MAP)) {
+          const mixedRe = new RegExp('([0-9]+)\\s*' + uni.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+          s = s.replace(mixedRe, `$1 + ${ascii}`);
+          s = s.split(uni).join(ascii);
+        }
+
+        s = s.replace(/\\d?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1)/($2)');
+        s = s.replace(/\b(\d+)\s+(\d+\s*\/\s*\d+)\b/g, '$1 + $2');
+        s = s.replace(/(?<![a-zA-Z0-9_:])([0-9a-zA-Z\)\}]+)\s*\/\s*([0-9a-zA-Z\(\{\[]+)(?![a-zA-Z0-9_])/g, '$1/$2');
+
+        const lines = s.split('\n').map((line) =>
+          line
+            .replace(/[ \t]*([=<>≤≥≠≈×÷])[ \t]*/g, ' $1 ')
+            .replace(/([^\s(\[=<>+\-×÷\n])[ \t]*\+[ \t]*/g, '$1 + ')
+            .replace(/([0-9a-zA-Z\)\]])[ \t]*[-–—][ \t]*([0-9a-zA-Z\(\[])/g, '$1 - $2')
+            .replace(/[ \t]+/g, ' ')
+            .trim()
+        );
+
+        if (preserveLineBreaks) {
+          while (lines.length > 0 && lines[0] === '') lines.shift();
+          while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+          return restoreMath(lines.join('\n'));
+        }
+
+        return restoreMath(lines.filter((l) => l.length > 0).join(' ').trim());
+      }
+
+      function cleanSpaces(text, preserveLineBreaks = true) {
+        return normalizeMathAndSpaces(text, preserveLineBreaks);
+      }
+
+      // =========================================================
+      // KaTeX MATH ENGINE (powers, roots, sequences, functions, variables)
+      // =========================================================
+      const SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ⁿ':'n','⁺':'+','⁻':'-' };
+      const SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n' };
+      const SYM_MAP = {
+        'π':'\\pi ','∞':'\\infty ','≤':'\\leq ','≥':'\\geq ','≠':'\\neq ','≈':'\\approx ','∈':'\\in ','∉':'\\notin ',
+        '×':'\\times ','÷':'\\div ','·':'\\cdot ','*':'\\cdot ','−':'-','–':'-','ℝ':'\\mathbb{R}','ℕ':'\\mathbb{N}',
+        'ℤ':'\\mathbb{Z}','ℚ':'\\mathbb{Q}','ℂ':'\\mathbb{C}','→':'\\to ','⊂':'\\subset ','∪':'\\cup ','∩':'\\cap ',
+        'α':'\\alpha ','β':'\\beta ','γ':'\\gamma ','δ':'\\delta ','θ':'\\theta ','λ':'\\lambda ','μ':'\\mu ',
+        'ρ':'\\rho ','σ':'\\sigma ','φ':'\\varphi ','ω':'\\omega ','Δ':'\\Delta ','Σ':'\\Sigma ','Ω':'\\Omega '
+      };
+      const MATH_FUNCS = 'sqrt|ln|log|exp|cos|sin|tan|lim|max|min|pgcd|ppcm';
+      const OP_RE = /^(=|<|>|≤|≥|≠|≈|∈|∉|⊂|→|\+|-|−|–|×|÷|\*|·|\/)$/;
+      const REL_RE = /^(=|<|>|≤|≥|≠|≈|∈|∉)$/;
+
+      function mapScripts(t) {
+        return t
+          .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁺⁻]+/g, (m) => '^{' + [...m].map((c) => SUP_MAP[c]).join('') + '}')
+          .replace(/[₀₁₂₃₄₅₆₇₈₉ₙ]+/g, (m) => '_{' + [...m].map((c) => SUB_MAP[c]).join('') + '}');
+      }
+
+      function splitBalanced(line) {
+        const toks = [];
+        let cur = '', depth = 0;
+        for (const ch of line) {
+          if (ch === '(' || ch === '{' || ch === '[') depth++;
+          else if (ch === ')' || ch === '}' || ch === ']') depth = Math.max(0, depth - 1);
+          if (/\s/.test(ch) && depth === 0) {
+            if (cur) toks.push(cur);
+            cur = '';
+          } else cur += ch;
+        }
+        if (cur) toks.push(cur);
+        if (depth !== 0) return line.split(/\s+/).filter(Boolean);
+        return toks;
+      }
+
+      function atomInfo(tok) {
+        const t = mapScripts(tok);
+        const compact = t.replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9π∞√ℝℕℤℚℂαβγδθλμρσφωΔΣΩ()\[\]{}|.,;^_+\-−–/·×÷*<>=≤≥≠≈∈∉!]+$/.test(compact)) return null;
+        if (!/[A-Za-z0-9π∞√ℝℕℤℚℂ]/.test(compact)) return null;
+        let probe = compact
+          .replace(new RegExp('(' + MATH_FUNCS + ')(?![a-z])', 'g'), '')
+          .replace(/[\^_]\{[^{}]*\}/g, '')
+          .replace(/[\^_]-?[A-Za-z0-9]+/g, '')
+          .replace(/\d+(?!(?:er|re|nd|nde|e)(?![a-z]))[a-z]{2,3}(?![a-z])/g, '0');
+        if (/[A-Za-z]{2,}/.test(probe)) return null;
+        const signal =
+          /[\^_√]/.test(compact) ||
+          new RegExp('(' + MATH_FUNCS + ')\\(').test(compact) ||
+          /[A-Za-z]\([^()]*\)/.test(compact) ||
+          /[A-Za-z0-9)]\/[A-Za-z0-9(]/.test(compact) ||
+          /[A-Za-z0-9)][+\-−×÷*·][A-Za-z0-9(]/.test(compact) ||
+          /\d[A-Za-z]/.test(compact);
+        return { signal };
+      }
+
+      function stripOuterParens(x) {
+        if (x.startsWith('(') && x.endsWith(')')) {
+          let d = 0;
+          for (let i = 0; i < x.length; i++) {
+            if (x[i] === '(') d++;
+            else if (x[i] === ')') { d--; if (d === 0 && i < x.length - 1) return x; }
+          }
+          return x.slice(1, -1);
+        }
+        return x;
+      }
+
+      function tokenToLatex(tok) {
+        let t = mapScripts(tok);
+        t = t.replace(/(\d),(\d)/g, '$1{,}$2');
+        const slashes = (t.match(/\//g) || []).length;
+        if (slashes === 1 && !/[\^_{}]\s*\//.test(t)) {
+          const [n, d] = t.split('/');
+          if (n && d) t = '\\frac{' + tokenToLatex(stripOuterParens(n)) + '}{' + tokenToLatex(stripOuterParens(d)) + '}';
+          return t;
+        }
+        t = t
+          .replace(/√\(([^()]*)\)/g, '\\sqrt{$1}')
+          .replace(/√([A-Za-z0-9]+)/g, '\\sqrt{$1}')
+          .replace(/sqrt\(([^()]*)\)/g, '\\sqrt{$1}')
+          .replace(/\^\(([^()]*)\)/g, '^{$1}')
+          .replace(/\^(-?[A-Za-z0-9]+)/g, '^{$1}')
+          .replace(/_\(([^()]*)\)/g, '_{$1}')
+          .replace(/_(-?[A-Za-z0-9]+)/g, '_{$1}')
+          .replace(new RegExp('(?<![\\\\a-zA-Z])(ln|log|exp|cos|sin|tan|lim|max|min)(?![a-z])', 'g'), '\\$1');
+        t = [...t].map((c) => (SYM_MAP[c] !== undefined ? SYM_MAP[c] : c)).join('');
+        return t;
+      }
+
+      function renderKatexSafe(latex) {
+        const tex = String(latex).replace(/\\frac/g, '\\dfrac').replace(/\\dfrac/g, '\\dfrac');
+        try {
+          if (window.katex) {
+            return window.katex.renderToString(tex, { throwOnError: false, displayMode: false, output: 'html', strict: 'ignore' });
+          }
+        } catch (e) {}
+        return escapeHtml(latex);
+      }
+
+      function plainLineToHtml(line) {
+        const toks = splitBalanced(line);
+        const kinds = toks.map((t) => {
+          if (OP_RE.test(t)) return 'O';
+          const core = t.replace(/[,;:.]+$/, '');
+          if (/^[b-xzB-Z][,;]?$/.test(t) && t !== 'y') return 'V';
+          if (atomInfo(core)) return 'A';
+          return 'W';
+        });
+        const out = [];
+        let i = 0;
+        while (i < toks.length) {
+          if (kinds[i] === 'W') { out.push({ text: toks[i] }); i++; continue; }
+          let j = i;
+          while (j < toks.length && kinds[j] !== 'W') j++;
+          let lo = i, hi = j - 1;
+          const sig = (k) => {
+            if (kinds[k] === 'V') return false;
+            if (kinds[k] !== 'A') return false;
+            const info = atomInfo(toks[k].replace(/[,;:.]+$/, ''));
+            return !!(info && info.signal);
+          };
+          while (lo <= hi && kinds[lo] === 'O') lo++;
+          while (hi >= lo && kinds[hi] === 'O') hi--;
+          while (lo < hi && kinds[lo] !== 'O' && !sig(lo) && kinds[lo + 1] !== 'O') lo++;
+          while (hi > lo && kinds[hi] !== 'O' && !sig(hi) && kinds[hi - 1] !== 'O') hi--;
+          let qualifies = false;
+          if (lo <= hi) {
+            for (let k = lo; k <= hi; k++) {
+              if (kinds[k] === 'O' || sig(k)) qualifies = true;
+            }
+            if (lo === hi && kinds[lo] === 'V') qualifies = true;
+          }
+          for (let k = i; k < lo || !qualifies && k < j; k++) out.push({ text: toks[k] });
+          if (qualifies) {
+            let trail = '';
+            let lastTok = toks[hi];
+            const m = lastTok.match(/[,;:.]+$/);
+            if (m) { trail = m[0]; lastTok = lastTok.slice(0, -trail.length); }
+            const parts = [];
+            for (let k = lo; k <= hi; k++) parts.push(tokenToLatex(k === hi ? lastTok : toks[k].replace(/;$/, ';')));
+            out.push({ latex: parts.join(' ') });
+            if (trail) out.push({ text: trail, glue: true });
+            for (let k = hi + 1; k < j; k++) out.push({ text: toks[k] });
+          }
+          i = j;
+        }
+        let html = '';
+        out.forEach((o, idx) => {
+          const piece = o.latex !== undefined ? renderKatexSafe(o.latex) : escapeHtml(o.text);
+          html += (idx > 0 && !o.glue ? ' ' : '') + piece;
+        });
+        return html;
+      }
+
+      function plainToHtml(text) {
+        return text.split('\n').map((line) => {
+          const lead = (line.match(/^[ \t]+/) || [''])[0];
+          const trail = line.length > lead.length ? (line.match(/[ \t]+$/) || [''])[0] : '';
+          const core = line.slice(lead.length, line.length - trail.length);
+          return lead + plainLineToHtml(core) + trail;
+        }).join('\n');
+      }
+
+      function formatTextWithHorizontalFractions(rawText) {
+        const clean = normalizeMathAndSpaces(rawText, true);
+        if (!clean) return '';
+        const re = /\$([^$\n]+)\$/g;
+        let result = '', last = 0, m;
+        while ((m = re.exec(clean)) !== null) {
+          if (m.index > last) result += plainToHtml(clean.slice(last, m.index));
+          result += renderKatexSafe(m[1]);
+          last = re.lastIndex;
+        }
+        if (last < clean.length) result += plainToHtml(clean.slice(last));
+        return result;
+      }
+
+      // =========================================================
+      // EXTRACTION CLASSIFICATION & UNIFICATION
+      // =========================================================
+      const TAG_PREFIX_REGEX =
+        /^[\s•\-*▪▸]*(?:\d+[\.\)\-]\s*)?((?:exemples?|ex|[dD][eéèêë]finitions?|[dD][eéèêë]f|propri[eéèêë]t[eéèêë]s?|prop|activit[eéèêë]s?|act|r[eéèêë]gles?|exercices?\s+d['’]?applications?|applications?|cas\s+particuliers?|remarques?|rem))(?:\s*[:\-–.\)]*\s*\d+)?\s*[:\-–.\)]*\s*/i;
+
+      function normalizeAsciiHead(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      }
+
+      function hasApplicationLabel(text) {
+        const norm = normalizeAsciiHead(text);
+        return /^(?:[\s•\-*▪▸]*(?:\d+[\.\)\-]\s*)?)?(?:exercices?\s+d['’\s]?applications?|applications?|ex(?:ercice)?\.?\s*d['’\s]?appl(?:ication)?s?)\b/i.test(norm);
+      }
+
+      function detectTagKey(text) {
+        const cleaned = cleanSpaces(text);
+        if (hasApplicationLabel(cleaned)) return 'application';
+        const m = cleaned.match(TAG_PREFIX_REGEX);
+        if (!m) return null;
+        const head = normalizeAsciiHead(m[1]);
+        if (/^(?:exercices?\s+d['’]?applications?|applications?)\b/.test(head)) return 'application';
+        if (/^(?:exemples?|ex)\b/.test(head)) return 'exemple';
+        if (/^(?:definitions?|def)\b/.test(head)) return 'definition';
+        if (/^(?:proprietes?|prop)\b/.test(head)) return 'propriete';
+        if (/^(?:activites?|act)\b/.test(head)) return 'activite';
+        if (/^(?:regles?)\b/.test(head)) return 'regle';
+        if (/^(?:cas\s+particuliers?)\b/.test(head)) return 'cas_particulier';
+        if (/^(?:remarques?|rem)\b/.test(head)) return 'remarque';
+        return null;
+      }
+
+      function extractTagInfo(text, tagKey) {
+        const cleaned = cleanSpaces(text);
+        const resolvedTag = hasApplicationLabel(cleaned) ? 'application' : tagKey;
+        const cfg = resolvedTag && TAG_CONFIG[resolvedTag] ? TAG_CONFIG[resolvedTag] : null;
+        const defaultLabel = cfg ? cfg.label : '';
+        if (!cleaned) return { label: defaultLabel, body: '' };
+
+        if (resolvedTag === 'application') {
+          const appPrefixRe = /^[\s•\-*▪▸]*(?:\d+[\.\)\-]\s*)?(?:exercices?\s+d['’\s]?applications?|applications?|ex(?:ercice)?\.?\s*d['’\s]?appl(?:ication)?s?)(?:\s*[:\-–.\)]*\s*\d+)?\s*[:\-–.\)]*\s*/i;
+          const mApp = cleaned.match(appPrefixRe);
+          const bodyApp = mApp
+            ? cleaned.slice(mApp[0].length).replace(/^[:\-–.\)\s]+/, '').trim()
+            : cleaned;
+          return { label: "Exercice d'application :", body: bodyApp };
+        }
+
+        const m = cleaned.match(TAG_PREFIX_REGEX);
+        if (!m) return { label: defaultLabel, body: cleaned };
+
+        let rawHead = cleaned
+          .slice(0, m[0].length)
+          .replace(/^[\s•\-*▪▸]+/, '')
+          .replace(/[:\-–.\)\s]*\d+[:\-–.\)\s]*$/, ' ')
+          .replace(/[:\-–.\)]+\s*$/, '')
+          .trim();
+
+        if (cfg && cfg.label) {
+          rawHead = cfg.label.replace(/\s*:\s*$/, '').trim();
+        }
+
+        const label = rawHead ? `${rawHead} :` : defaultLabel;
+        const body = cleaned.slice(m[0].length).replace(/^[:\-–.\)\s]+/, '').trim();
+        return { label, body };
+      }
+
+      function isRomanHeadingLine(t) {
+        return /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\s*[\.\)\-:]?\s*[-–—]?\s*[A-Za-zÀ-ÿÉÈÊËÎÏÔÙÛÇ]/.test(t);
+      }
+
+      function isSubHeadingLine(t) {
+        return /^(?:\d+|[a-zA-Z])\s*[\.\)\-:]\s*[-–—]?\s*[A-Za-zÀ-ÿÉÈÊËÎÏÔÙÛÇ]/.test(t) && t.length <= 140;
+      }
+
+      function normalizeSuggestedKind(suggestedKind) {
+        if (!suggestedKind) return null;
+        const s = String(suggestedKind).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (s.startsWith('tag:')) return s;
+        const map = {
+          'exemple': 'tag:exemple',
+          'definition': 'tag:definition',
+          'propriete': 'tag:propriete',
+          'activite': 'tag:activite',
+          'regle': 'tag:regle',
+          'application': 'tag:application',
+          'exercice d application': 'tag:application',
+          'cas particulier': 'tag:cas_particulier',
+          'remarque': 'tag:remarque',
+        };
+        return map[s] || suggestedKind;
+      }
+
+      function classifyTextLine(rawText, suggestedKind = null) {
+        const normKind = normalizeSuggestedKind(suggestedKind);
+        const t = cleanSpaces(rawText);
+
+        if (t && hasApplicationLabel(t)) {
+          const info = extractTagInfo(t, 'application');
+          return { kind: 'tag_paragraph', tagKey: 'application', headerText: info.label, text: info.body };
+        }
+
+        const detectedTag = t ? detectTagKey(t) : null;
+        if (detectedTag) {
+          const info = extractTagInfo(t, detectedTag);
+          return { kind: 'tag_paragraph', tagKey: detectedTag, headerText: info.label, text: info.body };
+        }
+
+        if (normKind && normKind.startsWith('tag:')) {
+          const tk = normKind.split(':')[1];
+          const info = extractTagInfo(t, tk);
+          return { kind: 'tag_paragraph', tagKey: tk, headerText: info.label, text: info.body };
+        }
+
+        if (!t) return null;
+        if (/^\d+[\.\)\-:]?$/.test(t)) return null;
+
+        if (normKind === 'heading_roman' || isRomanHeadingLine(t)) {
+          return { kind: 'heading_roman', tagKey: null, headerText: t, text: t };
+        }
+
+        if (normKind === 'heading_sub' || isSubHeadingLine(t)) {
+          return { kind: 'heading_sub', tagKey: null, headerText: t, text: t };
+        }
+
+        return { kind: 'paragraph', tagKey: null, headerText: '', text: t };
+      }
+
+      function unifyHeadersParagraphsAndShapes(rawItems) {
+        const pruned = [];
+        for (let i = 0; i < rawItems.length; i++) {
+          const cur = rawItems[i];
+          const prev = pruned.length > 0 ? pruned[pruned.length - 1] : null;
+          const isStrayNum =
+            cur && cur.kind !== 'shape' && /^\d+[\.\)\-:]?$/.test(cleanSpaces(cur.text || ''));
+          const prevIsHeader =
+            prev &&
+            (prev.kind === 'tag_paragraph' ||
+              prev.kind === 'heading_roman' ||
+              prev.kind === 'heading_sub');
+          if (isStrayNum && prevIsHeader) continue;
+          pruned.push(cur);
+        }
+
+        const unified = [];
+        let i = 0;
+        while (i < pruned.length) {
+          const cur = pruned[i];
+
+          if (cur.kind === 'heading_roman' || cur.kind === 'heading_sub') {
+            const group = {
+              id: cur.id,
+              kind: cur.kind,
+              tagKey: null,
+              headerText: cur.text,
+              headerKind: cur.kind,
+              headerColor: cur.kind === 'heading_roman' ? '#dc2626' : '#16a34a',
+              text: '',
+              bodyColor: '#000000',
+              imageDataUrl: null,
+              shapeScale: 100,
+              seqOrder: cur.seqOrder,
+            };
+
+            let j = i + 1;
+            const bodyParts = [];
+            while (j < pruned.length && pruned[j].kind === 'paragraph' && bodyParts.length < 3) {
+              if (pruned[j].text) bodyParts.push(pruned[j].text);
+              j++;
+            }
+            if (bodyParts.length > 0 && j < pruned.length && pruned[j].kind === 'shape' && pruned[j].imageDataUrl) {
+              group.imageDataUrl = pruned[j].imageDataUrl;
+              j++;
+            }
+            group.text = bodyParts.join('\n').trim();
+            unified.push(group);
+            i = j;
+            continue;
+          }
+
+          if (cur.kind === 'tag_paragraph') {
+            const cfg = cur.tagKey ? TAG_CONFIG[cur.tagKey] : null;
+            const resolvedHeader = cur.headerText || (cfg ? cfg.label : '');
+            const resolvedColor = cfg ? cfg.color : '#0284c7';
+            const group = {
+              id: cur.id,
+              kind: 'tag_paragraph',
+              tagKey: cur.tagKey,
+              headerText: resolvedHeader,
+              headerKind: 'tag',
+              headerColor: resolvedColor,
+              text: cur.text || '',
+              bodyColor: '#000000',
+              imageDataUrl: null,
+              shapeScale: 100,
+              seqOrder: cur.seqOrder,
+            };
+
+            let j = i + 1;
+            const bodyParts = cur.text ? [cur.text] : [];
+            while (j < pruned.length && pruned[j].kind === 'paragraph') {
+              if (pruned[j].text) bodyParts.push(pruned[j].text);
+              j++;
+              if (bodyParts.length >= 3) break;
+            }
+            if (j < pruned.length && pruned[j].kind === 'shape' && pruned[j].imageDataUrl) {
+              group.imageDataUrl = pruned[j].imageDataUrl;
+              j++;
+            }
+            group.text = bodyParts.join('\n').trim();
+            unified.push(group);
+            i = j;
+            continue;
+          }
+
+          if (cur.kind === 'paragraph') {
+            const group = {
+              id: cur.id,
+              kind: 'paragraph',
+              tagKey: null,
+              headerText: '',
+              headerKind: null,
+              headerColor: '#0284c7',
+              text: cur.text || '',
+              bodyColor: '#000000',
+              imageDataUrl: null,
+              shapeScale: 100,
+              seqOrder: cur.seqOrder,
+            };
+            let j = i + 1;
+            while (j < pruned.length && pruned[j].kind === 'paragraph') {
+              if (pruned[j].text) group.text = (group.text ? group.text + '\n' : '') + pruned[j].text;
+              j++;
+            }
+            if (j < pruned.length && pruned[j].kind === 'shape' && pruned[j].imageDataUrl) {
+              group.imageDataUrl = pruned[j].imageDataUrl;
+              j++;
+            }
+            unified.push(group);
+            i = j;
+            continue;
+          }
+
+          unified.push({
+            id: cur.id,
+            kind: 'shape',
+            tagKey: null,
+            headerText: '',
+            headerKind: null,
+            headerColor: '#0284c7',
+            text: '',
+            bodyColor: '#000000',
+            imageDataUrl: cur.imageDataUrl || null,
+            shapeScale: 100,
+            seqOrder: cur.seqOrder,
+          });
+          i++;
+        }
+
+        return unified;
+      }
+
+      function loadImageElement(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      async function cropShapeFromDataUrl(dataUrl, box2d) {
+        if (!Array.isArray(box2d) || box2d.length < 4) return null;
+        let [ymin, xmin, ymax, xmax] = box2d.map(Number);
+        if (Math.max(ymin, xmin, ymax, xmax) <= 1.0 && (ymin !== 0 || xmin !== 0 || ymax !== 0 || xmax !== 0)) {
+          ymin *= 1000; xmin *= 1000; ymax *= 1000; xmax *= 1000;
+        }
+        if (ymax <= ymin || xmax <= xmin) return null;
+
+        const img = await loadImageElement(dataUrl);
+        const padY = Math.max(8, (ymax - ymin) * 0.06);
+        const padX = Math.max(8, (xmax - xmin) * 0.06);
+        const syMin = Math.max(0, ymin - padY);
+        const sxMin = Math.max(0, xmin - padX);
+        const syMax = Math.min(1000, ymax + padY);
+        const sxMax = Math.min(1000, xmax + padX);
+
+        const sx = Math.max(0, Math.floor((sxMin / 1000) * img.width));
+        const sy = Math.max(0, Math.floor((syMin / 1000) * img.height));
+        const sw = Math.min(img.width - sx, Math.ceil(((sxMax - sxMin) / 1000) * img.width));
+        const sh = Math.min(img.height - sy, Math.ceil(((syMax - syMin) / 1000) * img.height));
+        if (sw < 10 || sh < 10) return null;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = sw;
+        canvas.height = sh;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sw, sh);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        try {
+          const px = ctx.getImageData(0, 0, sw, sh).data;
+          let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+          for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+              const k = (y * sw + x) * 4;
+              if (px[k] < 235 || px[k + 1] < 235 || px[k + 2] < 235) {
+                if (x < x0) x0 = x; if (x > x1) x1 = x;
+                if (y < y0) y0 = y; if (y > y1) y1 = y;
+              }
+            }
+          }
+          if (x1 > x0 && y1 > y0) {
+            x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3);
+            x1 = Math.min(sw - 1, x1 + 3); y1 = Math.min(sh - 1, y1 + 3);
+            const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+            if (tw >= 10 && th >= 10) {
+              const c2 = document.createElement('canvas');
+              c2.width = tw; c2.height = th;
+              c2.getContext('2d').drawImage(canvas, x0, y0, tw, th, 0, 0, tw, th);
+              return c2.toDataURL('image/png');
+            }
+          }
+        } catch (e) {}
+        return canvas.toDataURL('image/png');
+      }
+
+      async function prepareCleanImagePayload(dataUrl) {
+        const img = await loadImageElement(dataUrl);
+        const maxDim = 1280;
+        let targetW = img.width;
+        let targetH = img.height;
+        if (targetW > maxDim || targetH > maxDim) {
+          const scale = Math.min(maxDim / targetW, maxDim / targetH);
+          targetW = Math.round(targetW * scale);
+          targetH = Math.round(targetH * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        const cleanDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        return { cleanDataUrl, base64: cleanDataUrl.split(',')[1], mimeType: 'image/jpeg' };
+      }
+
+      function repairLatexEscapes(raw) {
+        const re = /\\\\|\\(?![\\"\/bfnrtu])|\\(?=(?:frac|dfrac|tfrac|times|to|neq|ne|nabla|notin|not|ni|right|rho|text|theta|tau|tan|beta|bar|begin|binom|forall|bigcup|bigcap|boldsymbol)(?![a-zA-Z]))|\\(?=u(?![0-9a-fA-F]{4}))/g;
+        return String(raw).replace(re, (m) => (m === '\\\\' ? m : '\\\\'));
+      }
+
+      function safeParseJsonArray(rawText) {
+        if (!rawText) return null;
+        const cleaned = repairLatexEscapes(String(rawText).replace(/```json|```/gi, '').trim());
+        try {
+          const parsed = JSON.parse(cleaned);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch (e) {
+          const firstBracket = cleaned.indexOf('[');
+          const lastBrace = cleaned.lastIndexOf('}');
+          if (firstBracket !== -1 && lastBrace > firstBracket) {
+            try {
+              const recovered = JSON.parse(cleaned.slice(firstBracket, lastBrace + 1) + ']');
+              return Array.isArray(recovered) ? recovered : null;
+            } catch (e2) {
+              return null;
+            }
+          }
+          return null;
+        }
+      }
+
+      async function extractSingleFileWithGuaranteedCoverage(fileObj, globalFileIndex) {
+        if (!appState.apiKey) return [];
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const items = await extractBatchWithGemini([fileObj], globalFileIndex);
+            if (items && items.length > 0) return items;
+          } catch (err) {
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          }
+        }
+        return [];
+      }
+
+      async function runBatchExtraction() {
+        if (appState.isExtracting) return;
+        if (appState.uploadedFiles.length === 0) {
+          showToast('يرجى تحميل الصور أو ملف PDF أولاً.');
+          return;
+        }
+
+        if (!appState.apiKey) {
+          showToast('أدخل مفتاح Gemini API أولاً (زر مفتاح API).');
+          const m = document.getElementById('modal-api-key');
+          m?.classList.remove('hidden'); m?.classList.add('flex');
+          return;
+        }
+
+        appState.isExtracting = true;
+        const progressWrap = document.getElementById('progress-wrapper');
+        const progressText = document.getElementById('progress-status-text');
+        const progressPct = document.getElementById('progress-percent-text');
+        const progressBar = document.getElementById('progress-bar-fill');
+
+        progressWrap?.classList.remove('hidden');
+        const totalFiles = appState.uploadedFiles.length;
+        const itemsByGlobalFileIndex = new Map();
+
+        try {
+          for (let start = 0; start < totalFiles; start += BATCH_SIZE) {
+            const batch = appState.uploadedFiles.slice(start, start + BATCH_SIZE);
+            const pct = Math.round((start / totalFiles) * 90);
+            if (progressPct) progressPct.textContent = pct + '%';
+            if (progressBar) progressBar.style.width = pct + '%';
+            if (progressText) {
+              progressText.textContent = `جاري تحليل الصور ${start + 1} إلى ${Math.min(start + BATCH_SIZE, totalFiles)} من ${totalFiles}...`;
+            }
+
+            let batchResults = null;
+            try {
+              batchResults = await extractBatchWithGemini(batch, start);
+            } catch (err) {
+              console.warn('Gemini batch error:', err);
+            }
+
+            if (Array.isArray(batchResults)) {
+              for (const item of batchResults) {
+                const gIdx = start + (item._localFileIdx ?? 0);
+                if (!itemsByGlobalFileIndex.has(gIdx)) itemsByGlobalFileIndex.set(gIdx, []);
+                itemsByGlobalFileIndex.get(gIdx).push(item);
+              }
+            }
+
+            for (let idx = 0; idx < batch.length; idx++) {
+              const gIdx = start + idx;
+              if (!itemsByGlobalFileIndex.has(gIdx) || itemsByGlobalFileIndex.get(gIdx).length === 0) {
+                const recovered = await extractSingleFileWithGuaranteedCoverage(batch[idx], gIdx);
+                itemsByGlobalFileIndex.set(gIdx, recovered);
+              }
+            }
+          }
+
+          const allRawItems = [];
+          for (let gIdx = 0; gIdx < totalFiles; gIdx++) {
+            allRawItems.push(...(itemsByGlobalFileIndex.get(gIdx) || []));
+          }
+
+          if (allRawItems.length === 0) {
+            showToast('فشل الاستخراج من Gemini. تحقق من المفتاح والاتصال ثم أعد المحاولة.');
+            progressWrap?.classList.add('hidden');
+            return;
+          }
+
+          if (progressPct) progressPct.textContent = '100%';
+          if (progressBar) progressBar.style.width = '100%';
+
+          allRawItems.sort((a, b) => (a.seqOrder ?? 0) - (b.seqOrder ?? 0));
+          const unifiedItems = unifyHeadersParagraphsAndShapes(allRawItems);
+
+          appState.extractedItems = unifiedItems;
+          rebuildSlidesFromItems();
+          appState.activeSlideIndex = appState.slides.length > 1 ? 1 : 0;
+          appState.selectedItemId = appState.slides[appState.activeSlideIndex]?.items?.[0]?.id || null;
+          setActiveView('preview');
+          renderAllViews();
+          progressWrap?.classList.add('hidden');
+          showToast(`تم التحليل بنجاح (${unifiedItems.length} عنصر).`);
+        } finally {
+          appState.isExtracting = false;
+        }
+      }
+
+      async function extractBatchWithGemini(batchFiles, baseFileOffset) {
+        const parts = [
+          {
+            text: `You are an expert French math course extractor. Extract EVERY single text block, section heading (I., II., 1., 2., a., b.), course label ("Exemple", "Définition", "Propriété", "Activité", "Règle", "Application", "Exercice d'application", "Cas particulier", "Remarque"), mathematical expression, and geometric figure/diagram from EVERY image in this batch.
+You are analyzing ${batchFiles.length} image(s) (fileIndex 0${batchFiles.length > 1 ? ' to ' + (batchFiles.length - 1) : ''}). You MUST process EVERY file completely in strict top-to-bottom order.
+MATH WRITING RULES (VERY IMPORTANT): write EVERY mathematical expression in LaTeX wrapped in single dollar signs $...$, exactly as printed in the image. This includes: every variable and letter used as a math symbol ($x$, $y$, $A$, $B$, $n$), powers ($x^{2}$, $a^{n}$, $(-3)^{4}$, $10^{-2}$), roots ($\sqrt{x}$, $\sqrt[3]{8}$), fractions ($\frac{a}{b}$, $\frac{3}{4}$), sequences and subscripts ($(u_{n})$, $u_{n+1}=u_{n}+3$, $v_{0}=2$), functions ($f(x)=2x^{2}-3x+1$, $f'(x)$, $g\circ f$), literal expressions ($(a+b)^{2}=a^{2}+2ab+b^{2}$), inequalities ($\leq$, $\geq$, $\neq$), sets and intervals ($x\in\mathbb{R}$, $[1;+\infty[$), limits, and numbers inside formulas. Keep ordinary French/Arabic words OUTSIDE the dollar signs. Never use unicode superscripts (², ³) or "sqrt(" or "a/b" notation. Inside the JSON string every LaTeX backslash MUST be doubled (write \\frac, \\sqrt, \\leq).
+Return a valid JSON array of objects:
+[{"fileIndex": 0, "order": 1, "type": "heading_roman|heading_sub|tag:exemple|tag:definition|tag:propriete|tag:activite|tag:regle|tag:application|tag:cas_particulier|tag:remarque|paragraph|geometric_shape", "text": "...", "box_2d": [ymin, xmin, ymax, xmax]}]`,
+          },
+        ];
+
+        const preparedList = [];
+        for (let idx = 0; idx < batchFiles.length; idx++) {
+          const prepared = await prepareCleanImagePayload(batchFiles[idx].dataUrl);
+          preparedList.push(prepared);
+          parts.push({ text: `=== FILE_INDEX: ${idx} (GLOBAL_IMAGE_${baseFileOffset + idx + 1}) ===` });
+          parts.push({ inline_data: { mime_type: prepared.mimeType, data: prepared.base64 } });
+        }
+
+        const models = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.0-flash'];
+        let rawJsonText = null;
+
+        for (const model of models) {
+          try {
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(appState.apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts }],
+                  generationConfig: {
+                    temperature: 0.1,
+                    maxOutputTokens: 65536,
+                    responseMimeType: 'application/json',
+                  },
+                }),
+              }
+            );
+            if (resp.ok) {
+              const data = await resp.json();
+              rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+              if (rawJsonText) break;
+            }
+          } catch (e) {
+            console.warn(`Model ${model} failed:`, e);
+          }
+        }
+
+        if (!rawJsonText) throw new Error('Empty Gemini response');
+        const parsed = safeParseJsonArray(rawJsonText);
+        if (!Array.isArray(parsed)) throw new Error('Invalid JSON array');
+
+        const results = [];
+        for (let i = 0; i < parsed.length; i++) {
+          const entry = parsed[i] || {};
+          const fIdx = Math.min(batchFiles.length - 1, Math.max(0, Number(entry.fileIndex ?? entry.file_index) || 0));
+          const sourceUrl = preparedList[fIdx]?.cleanDataUrl || batchFiles[fIdx].dataUrl;
+          const rawBox = entry.box_2d || entry.box || entry.bounding_box || entry.bbox || null;
+          const ymin = Array.isArray(rawBox) ? Number(rawBox[0]) : null;
+          const orderPos = ymin !== null && !Number.isNaN(ymin) ? ymin * 10 + i : (Number(entry.order) || i + 1) * 100 + i;
+          const seqOrder = (baseFileOffset + fIdx) * 100000 + orderPos;
+
+          const rawType = String(entry.type || entry.kind || '').toLowerCase();
+          const isShapeType = ['geometric_shape', 'shape', 'figure', 'diagram', 'image'].includes(rawType);
+          const rawTextVal = typeof entry.text === 'string' ? entry.text : (entry.content || entry.value || entry.label || '');
+
+          if (isShapeType) {
+            if (!(Array.isArray(rawBox) && rawBox.length >= 4)) continue;
+            const cropped = await cropShapeFromDataUrl(sourceUrl, rawBox);
+            if (!cropped) continue;
+            results.push({
+              id: 'shape-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              kind: 'shape',
+              tagKey: null,
+              text: '',
+              imageDataUrl: cropped,
+              seqOrder,
+              _localFileIdx: fIdx,
+            });
+          } else {
+            const classified = classifyTextLine(rawTextVal, rawType);
+            if (classified && (classified.text || classified.kind === 'tag_paragraph')) {
+              results.push({
+                id: 'txt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                kind: classified.kind,
+                tagKey: classified.tagKey,
+                headerText: classified.headerText || '',
+                text: classified.text || '',
+                imageDataUrl: null,
+                seqOrder,
+                _localFileIdx: fIdx,
+              });
+            }
+          }
+        }
+
+        results.sort((a, b) => a.seqOrder - b.seqOrder);
+        return results;
+      }
+
+      // =========================================================
+      // SLIDE PAGINATION & RENDERING
+      // =========================================================
+      const ISOLATED_TAGS = ['remarque', 'activite', 'application'];
+      const SMALL_TITLE_TAGS = ['definition', 'propriete', 'regle', 'cas_particulier'];
+      const MAX_ITEMS_HARD_CAP = 6;
+      const SLIDE_BUDGET_IN = 4.9;
+
+      function estimateItemHeightIn(item) {
+        const pt = appState.slideFontSizePt || DEFAULT_FONT_PT;
+        const lineIn = (pt * 1.28) / 72;
+        const charsPerLine = Math.max(12, Math.floor(8.4 / ((pt * 0.52) / 72)));
+        const countLines = (t) =>
+          String(t || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / charsPerLine)), 0);
+        let h = 0;
+        if (item.headerText) h += countLines(item.headerText) * lineIn;
+        if (item.text) h += countLines(item.text) * lineIn;
+        if (item.imageDataUrl) h += lineIn * 4 * ((Number(item.shapeScale) || 100) / 100) + 0.08;
+        return h + 0.06;
+      }
+
+      function getItemLevel(item) {
+        if (item.kind === 'heading_roman') return 1;
+        if (item.kind === 'heading_sub') return 2;
+        if (item.tagKey && ISOLATED_TAGS.includes(item.tagKey)) return 0;
+        if (item.tagKey && SMALL_TITLE_TAGS.includes(item.tagKey)) return 3;
+        if (item.tagKey === 'exemple') return 4;
+        return 5;
+      }
+
+      function rebuildSlidesFromItems() {
+        appState.slides = [{ id: 'slide-cover-1', isCover: true, items: [] }];
+        let idx = 1;
+        let current = null;
+        let maxLevel = 0;
+        let usedH = 0;
+
+        const pushSlide = (items) => {
+          appState.slides.push({ id: 'slide-' + Date.now() + '-' + idx, isCover: false, items });
+          idx++;
+        };
+        const flush = () => {
+          if (current && current.length) pushSlide(current);
+          current = null;
+          maxLevel = 0;
+          usedH = 0;
+        };
+
+        appState.extractedItems.forEach((item) => {
+          const level = getItemLevel(item);
+          if (level === 0) {
+            flush();
+            pushSlide([item]);
+            return;
+          }
+          const h = estimateItemHeightIn(item);
+          if (level === 5) {
+            if (current && (current.length >= MAX_ITEMS_HARD_CAP || usedH + h > SLIDE_BUDGET_IN)) flush();
+            if (!current) current = [];
+            current.push(item);
+            usedH += h;
+            return;
+          }
+          if (current && (level <= maxLevel || current.length >= MAX_ITEMS_HARD_CAP || usedH + h > SLIDE_BUDGET_IN)) flush();
+          if (!current) current = [];
+          current.push(item);
+          usedH += h;
+          maxLevel = Math.max(maxLevel, level);
+        });
+        flush();
+
+        if (appState.slides.length < 2) {
+          appState.slides.push({ id: 'slide-content-2', isCover: false, items: [] });
+        }
+      }
+
+      function findSlideIndexForItem(itemId) {
+        for (let i = 1; i < appState.slides.length; i++) {
+          if (appState.slides[i].items.some((x) => x.id === itemId)) return i;
+        }
+        return -1;
+      }
+
+      function getShortButtonLabel(item, fallbackIdx) {
+        const tagTitle = item.tagKey && TAG_CONFIG[item.tagKey] ? TAG_CONFIG[item.tagKey].arName : '';
+        const raw = cleanSpaces(item.headerText || tagTitle || item.text || '');
+        if (raw) {
+          const cleanLabel = raw.replace(/\$/g, '').replace(/\s*:\s*$/, '').trim();
+          const words = cleanLabel.split(/\s+/).slice(0, 3).join(' ');
+          return words.length > 22 ? words.slice(0, 22) + '…' : words;
+        }
+        if (item.imageDataUrl) return `شكل ${fallbackIdx + 1}`;
+        return `عنصر ${fallbackIdx + 1}`;
+      }
+
+      function renderSingleSlideHTML(slideIndex) {
+        const slide = appState.slides[slideIndex];
+        if (!slide || slideIndex === 0 || slide.isCover) {
+          const titleText = cleanSpaces(appState.lessonTitle) || 'عنوان الدرس';
+          return `
+            <div class="slide-cover-safe-area">
+              <div class="slide-cover-title">${escapeHtml(titleText)}</div>
+            </div>
+          `;
+        }
+
+        const items = slide.items || [];
+        const bodyHtml = items
+          .map((item) => {
+            const isSelected = item.id === appState.selectedItemId;
+            const ringStyle = isSelected
+              ? 'outline: 2px dashed #8b5cf6; background: rgba(139, 92, 246, 0.05); border-radius: 6px; padding: 2px 4px;'
+              : 'padding: 1px 2px;';
+
+            const parts = [];
+            const effectiveHeader = item.headerText || (item.tagKey && TAG_CONFIG[item.tagKey] ? TAG_CONFIG[item.tagKey].label : '');
+            if (effectiveHeader) {
+              const hCol = item.headerColor || (item.tagKey && TAG_CONFIG[item.tagKey] ? TAG_CONFIG[item.tagKey].color : (item.headerKind === 'heading_roman' ? '#dc2626' : '#16a34a'));
+              parts.push(
+                `<div class="slide-item-roman" style="color:${hCol};">${formatTextWithHorizontalFractions(effectiveHeader)}</div>`
+              );
+            }
+            if (item.text) {
+              const bCol = item.bodyColor || '#000000';
+              parts.push(
+                `<p class="slide-item-paragraph" style="color:${bCol};">${formatTextWithHorizontalFractions(item.text)}</p>`
+              );
+            }
+            if (item.imageDataUrl) {
+              const scale = (Number(item.shapeScale) || 100) / 100;
+              parts.push(`
+                <div class="slide-shape-box">
+                  <img
+                    src="${item.imageDataUrl}"
+                    alt=""
+                    style="transform: scale(${scale}); transform-origin: center center;"
+                  />
+                </div>
+              `);
+            }
+
+            return `
+              <div
+                class="slide-unified-block cursor-pointer"
+                data-action="select-item"
+                data-item-id="${item.id}"
+                style="${ringStyle}"
+              >
+                ${parts.join('')}
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="slide-inner-safe-area">
+            <div class="slide-content-flow">
+              ${bodyHtml || '<p class="text-slate-400 text-xs">شريحة فارغة</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBottomItemButtons() {
+        const container = document.getElementById('bottom-items-buttons');
+        if (!container) return;
+
+        if (appState.activeSlideIndex === 0) {
+          container.innerHTML = `
+            <div class="col-span-2 sm:col-span-4 text-xs font-bold text-slate-600 bg-white/80 rounded-xl p-2.5 text-center border border-purple-100">
+              هذه شريحة العنوان (الشريحة 1). اضغط «التالي &gt;» لعرض عناصر الدرس.
+            </div>
+          `;
+          return;
+        }
+
+        const slide = appState.slides[appState.activeSlideIndex];
+        const items = slide?.items || [];
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-2 sm:col-span-4 text-xs font-bold text-slate-500 bg-white/80 rounded-xl p-2.5 text-center border border-purple-100">
+              لا توجد عناصر في هذه الشريحة بعد.
+            </div>
+          `;
+          return;
+        }
+
+        if (!items.some((x) => x.id === appState.selectedItemId)) {
+          appState.selectedItemId = items[0].id;
+        }
+
+        container.innerHTML = items
+          .map((item, idx) => {
+            const active = item.id === appState.selectedItemId;
+            const accent = item.headerColor || item.bodyColor || '#7c3aed';
+            return `
+              <button
+                type="button"
+                data-action="select-item"
+                data-item-id="${item.id}"
+                class="px-3 py-2.5 rounded-xl text-xs font-extrabold truncate transition flex items-center gap-1.5 border ${
+                  active
+                    ? 'bg-purple-100/90 border-purple-600 text-slate-950 ring-2 ring-purple-300'
+                    : 'bg-white/95 border-slate-200 hover:border-purple-400 text-slate-800'
+                }"
+                title="${escapeHtml(item.headerText || item.text || '')}"
+              >
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent};"></span>
+                <span class="truncate">${escapeHtml(getShortButtonLabel(item, idx))}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderUploadedCountBanner() {
+        const banner = document.getElementById('uploaded-count-banner');
+        const txt = document.getElementById('uploaded-count-text');
+        if (!banner || !txt) return;
+        const count = appState.uploadedFiles.length;
+        if (count === 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        txt.textContent = `تم تحميل ${count} صورة`;
+      }
+
+      function syncSlideScaleMetrics() {
+        document.querySelectorAll('.slide-canvas-wrapper').forEach((el) => {
+          const w = el.getBoundingClientRect().width;
+          if (w > 0) {
+            el.style.setProperty('--slide-px-per-pt', (w / 720).toFixed(4));
+          }
+        });
+      }
+
+      function applySlideVAlign(v) {
+        const map = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+        appState.slideVAlign = map[v] ? v : 'top';
+        document.documentElement.style.setProperty('--slide-valign', map[appState.slideVAlign]);
+        ['top', 'center', 'bottom'].forEach((k) => {
+          const b = document.getElementById('valign-' + k);
+          if (!b) return;
+          const on = k === appState.slideVAlign;
+          b.classList.toggle('bg-indigo-600', on);
+          b.classList.toggle('text-white', on);
+          b.classList.toggle('bg-purple-100', !on);
+          b.classList.toggle('text-purple-900', !on);
+        });
+      }
+
+      function applySlideFontSize(pt) {
+        const clamped = Math.min(MAX_FONT_PT, Math.max(MIN_FONT_PT, Number(pt) || DEFAULT_FONT_PT));
+        appState.slideFontSizePt = clamped;
+        document.documentElement.style.setProperty('--slide-font-size', `${clamped}pt`);
+        document.documentElement.style.setProperty('--slide-font-num', `${clamped}`);
+        const readout = document.getElementById('active-font-readout');
+        if (readout) readout.textContent = `${clamped}pt`;
+        syncSlideScaleMetrics();
+      }
+
+      function setActiveView(viewName) {
+        appState.view = viewName === 'preview' ? 'preview' : 'upload';
+        const uploadSec = document.getElementById('stage-upload');
+        const previewSec = document.getElementById('stage-preview');
+        const fontBar = document.getElementById('header-font-bar');
+        const valignBar = document.getElementById('header-valign-bar');
+
+        if (appState.view === 'preview') {
+          uploadSec?.classList.add('hidden');
+          previewSec?.classList.remove('hidden');
+          fontBar?.classList.remove('hidden');
+          valignBar?.classList.remove('hidden');
+        } else {
+          uploadSec?.classList.remove('hidden');
+          previewSec?.classList.add('hidden');
+          fontBar?.classList.add('hidden');
+          valignBar?.classList.add('hidden');
+        }
+      }
+
+      function renderAllViews() {
+        applySlideFontSize(appState.slideFontSizePt);
+        applySlideVAlign(appState.slideVAlign);
+        renderUploadedCountBanner();
+
+        const titleInp = document.getElementById('lesson-title-input');
+        if (titleInp && titleInp.value !== appState.lessonTitle) {
+          titleInp.value = appState.lessonTitle;
+        }
+
+        const stage = document.getElementById('active-slide-stage');
+        const fsStage = document.getElementById('fullscreen-slide-stage');
+        const badge = document.getElementById('slide-counter-badge');
+        const fsCounter = document.getElementById('fullscreen-counter');
+
+        const html = renderSingleSlideHTML(appState.activeSlideIndex);
+        if (stage) stage.innerHTML = html;
+        if (fsStage) fsStage.innerHTML = html;
+
+        const cur = appState.activeSlideIndex + 1;
+        const tot = appState.slides.length;
+        if (badge) badge.textContent = `الشريحة ${cur} / ${tot}`;
+        if (fsCounter) fsCounter.textContent = `${cur} / ${tot}`;
+
+        renderBottomItemButtons();
+        const undoBtn = document.getElementById('btn-undo-last');
+        if (undoBtn) undoBtn.disabled = appState.undoStack.length === 0;
+
+        const dot = document.getElementById('api-status-dot');
+        if (dot) {
+          dot.className = appState.apiKey
+            ? 'w-2.5 h-2.5 rounded-full bg-emerald-300 inline-block'
+            : 'w-2.5 h-2.5 rounded-full bg-amber-200 inline-block';
+        }
+        requestAnimationFrame(syncSlideScaleMetrics);
+      }
+
+      function pushUndoSnapshot() {
+        try {
+          appState.undoStack.push({
+            extractedItems: structuredClone(appState.extractedItems),
+            slides: structuredClone(appState.slides),
+            activeSlideIndex: appState.activeSlideIndex,
+            selectedItemId: appState.selectedItemId,
+          });
+          if (appState.undoStack.length > 25) appState.undoStack.shift();
+        } catch (e) {
+          console.warn('Undo snapshot failed:', e);
+        }
+      }
+
+      function undoLastAction() {
+        const snap = appState.undoStack.pop();
+        if (!snap) {
+          showToast('لا توجد خطوة سابقة للرجوع إليها.');
+          return;
+        }
+        appState.extractedItems = snap.extractedItems || [];
+        appState.slides = snap.slides || [
+          { id: 'slide-cover-1', isCover: true, items: [] },
+          { id: 'slide-content-2', isCover: false, items: [] },
+        ];
+        appState.activeSlideIndex = Math.min(Math.max(0, snap.activeSlideIndex ?? 0), appState.slides.length - 1);
+        appState.selectedItemId = snap.selectedItemId || null;
+        renderAllViews();
+        showToast('تم التراجع عن آخر حذف أو تعديل.');
+      }
+
+      // =========================================================
+      // EXTRA IMAGE MODAL
+      // =========================================================
+      function openAddAnalyseImageModal() {
+        appState.pendingExtraImageDataUrl = null;
+        const prevWrap = document.getElementById('extra-image-preview-wrap');
+        const prevImg = document.getElementById('extra-image-preview-img');
+        const st = document.getElementById('extra-image-status');
+        if (prevImg) prevImg.src = '';
+        prevWrap?.classList.add('hidden');
+        st?.classList.add('hidden');
+        const m = document.getElementById('modal-add-analyse-image');
+        m?.classList.remove('hidden');
+        m?.classList.add('flex');
+      }
+
+      function closeAddAnalyseImageModal() {
+        appState.pendingExtraImageDataUrl = null;
+        const m = document.getElementById('modal-add-analyse-image');
+        m?.classList.add('hidden');
+        m?.classList.remove('flex');
+      }
+
+      function setPendingExtraImage(dataUrl) {
+        if (!dataUrl) return;
+        appState.pendingExtraImageDataUrl = dataUrl;
+        const prevWrap = document.getElementById('extra-image-preview-wrap');
+        const prevImg = document.getElementById('extra-image-preview-img');
+        if (prevImg) prevImg.src = dataUrl;
+        prevWrap?.classList.remove('hidden');
+      }
+
+      function appendItemsToEndOfSlides(newUnifiedItems) {
+        if (!Array.isArray(newUnifiedItems) || newUnifiedItems.length === 0) return;
+        appState.extractedItems.push(...newUnifiedItems);
+        if (appState.slides.length < 2) {
+          appState.slides.push({ id: 'slide-content-2', isCover: false, items: [] });
+        }
+        let lastSlide = appState.slides[appState.slides.length - 1];
+        for (const it of newUnifiedItems) {
+          if (!lastSlide || lastSlide.isCover || lastSlide.items.length >= MAX_ITEMS_PER_SLIDE) {
+            lastSlide = {
+              id: 'slide-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              isCover: false,
+              items: [],
+            };
+            appState.slides.push(lastSlide);
+          }
+          lastSlide.items.push(it);
+        }
+        appState.activeSlideIndex = appState.slides.length - 1;
+        appState.selectedItemId = newUnifiedItems[newUnifiedItems.length - 1].id;
+      }
+
+      async function confirmAnalyseAndAppendExtraImage() {
+        pushUndoSnapshot();
+        const dataUrl = appState.pendingExtraImageDataUrl;
+        if (!dataUrl) {
+          showToast('الصق صورة أو اختر ملف صورة أولاً.');
+          return;
+        }
+        const btn = document.getElementById('btn-confirm-analyse-extra-image');
+        const st = document.getElementById('extra-image-status');
+        if (btn) btn.disabled = true;
+        if (st) {
+          st.textContent = 'جاري تحليل الصورة وإضافتها في الأخير...';
+          st.classList.remove('hidden');
+        }
+        try {
+          const maxSeq = appState.extractedItems.reduce((m, x) => Math.max(m, Number(x.seqOrder) || 0), 0);
+          const fileObj = { id: 'extra-' + Date.now(), name: 'extra-image', dataUrl };
+          const rawItems = await extractSingleFileWithGuaranteedCoverage(fileObj, Math.floor(maxSeq / 100000) + 1);
+          rawItems.forEach((r, idx) => { r.seqOrder = maxSeq + (idx + 1) * 10; });
+          const unifiedNew = unifyHeadersParagraphsAndShapes(rawItems);
+          if (unifiedNew.length === 0) {
+            showToast('لم يُستخرج شيء من هذه الصورة.');
+            return;
+          }
+          appendItemsToEndOfSlides(unifiedNew);
+          closeAddAnalyseImageModal();
+          renderAllViews();
+          showToast(`تم تحليل الصورة وإضافة ${unifiedNew.length} عنصر في الأخير.`);
+        } finally {
+          if (btn) btn.disabled = false;
+          st?.classList.add('hidden');
+        }
+      }
+
+      // =========================================================
+      // EDIT POPUP
+      // =========================================================
+      function syncEditShapePreview(item) {
+        const imgEl = document.getElementById('edit-shape-img');
+        const msgEl = document.getElementById('edit-no-shape-msg');
+        const scaleLbl = document.getElementById('edit-shape-scale-label');
+        const sc = Number(item.shapeScale) || 100;
+        if (scaleLbl) scaleLbl.textContent = `${sc}%`;
+
+        if (item.imageDataUrl) {
+          if (imgEl) {
+            imgEl.src = item.imageDataUrl;
+            imgEl.classList.remove('hidden');
+            imgEl.style.transform = `scale(${sc / 100})`;
+          }
+          msgEl?.classList.add('hidden');
+        } else {
+          imgEl?.classList.add('hidden');
+          msgEl?.classList.remove('hidden');
+        }
+      }
+
+      function openEditPopupForItem(itemId) {
+        const targetId = itemId || appState.selectedItemId;
+        const item = appState.extractedItems.find((x) => x.id === targetId);
+        if (!item) {
+          showToast('اختر عنصراً أولاً لتعديله.');
+          return;
+        }
+        appState.selectedItemId = item.id;
+        appState.editingItemId = item.id;
+
+        const hInp = document.getElementById('edit-header-input');
+        const hCol = document.getElementById('edit-header-color');
+        const bInp = document.getElementById('edit-body-input');
+        const bCol = document.getElementById('edit-body-color');
+        const slideSel = document.getElementById('edit-target-slide-select');
+
+        if (hInp) hInp.value = item.headerText || '';
+        if (hCol) hCol.value = item.headerColor || '#0284c7';
+        if (bInp) bInp.value = item.text || '';
+        if (bCol) bCol.value = item.bodyColor || '#000000';
+
+        syncEditShapePreview(item);
+
+        if (slideSel) {
+          const curSlideIdx = findSlideIndexForItem(item.id);
+          let opts = '';
+          for (let s = 1; s < appState.slides.length; s++) {
+            opts += `<option value="${s}" ${s === curSlideIdx ? 'selected' : ''}>الشريحة ${s + 1} (${appState.slides[s].items.length} عناصر)</option>`;
+          }
+          opts += `<option value="${appState.slides.length}">+ شريحة ${appState.slides.length + 1} جديدة</option>`;
+          slideSel.innerHTML = opts;
+        }
+
+        const modal = document.getElementById('modal-edit-item');
+        modal?.classList.remove('hidden');
+        modal?.classList.add('flex');
+        renderBottomItemButtons();
+      }
+
+      function closeEditPopup() {
+        appState.editingItemId = null;
+        const modal = document.getElementById('modal-edit-item');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      }
+
+      function saveEditPopup() {
+        pushUndoSnapshot();
+        const item = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+        if (!item) {
+          closeEditPopup();
+          return;
+        }
+
+        let rawEditedHeader = cleanSpaces(document.getElementById('edit-header-input')?.value || '');
+        const editedTag = detectTagKey(rawEditedHeader);
+        if (editedTag) {
+          rawEditedHeader = extractTagInfo(rawEditedHeader, editedTag).label;
+        }
+        const nextHeaderText = rawEditedHeader;
+        const nextHeaderColor = document.getElementById('edit-header-color')?.value || '#0284c7';
+        const nextBodyText = cleanSpaces(document.getElementById('edit-body-input')?.value || '');
+        const nextBodyColor = document.getElementById('edit-body-color')?.value || '#000000';
+
+        // Sync fields onto the canonical item and any matching slide item reference
+        const applyFieldsToTarget = (target) => {
+          target.headerText = nextHeaderText;
+          target.headerColor = nextHeaderColor;
+          target.text = nextBodyText;
+          target.bodyColor = nextBodyColor;
+          target.imageDataUrl = item.imageDataUrl;
+          target.shapeScale = item.shapeScale ?? 100;
+        };
+
+        applyFieldsToTarget(item);
+        for (let s = 1; s < appState.slides.length; s++) {
+          const slideItem = (appState.slides[s].items || []).find((x) => x.id === item.id);
+          if (slideItem) applyFieldsToTarget(slideItem);
+        }
+
+        const chosenSlideIdx = Number(document.getElementById('edit-target-slide-select')?.value);
+        const curSlideIdx = findSlideIndexForItem(item.id);
+
+        if (chosenSlideIdx >= 1 && chosenSlideIdx !== curSlideIdx) {
+          while (appState.slides.length <= chosenSlideIdx) {
+            appState.slides.push({
+              id: 'slide-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              isCover: false,
+              items: [],
+            });
+          }
+          if (curSlideIdx >= 1) {
+            appState.slides[curSlideIdx].items = appState.slides[curSlideIdx].items.filter((x) => x.id !== item.id);
+          }
+          appState.slides[chosenSlideIdx].items.push(item);
+          appState.activeSlideIndex = chosenSlideIdx;
+        }
+
+        appState.selectedItemId = item.id;
+        closeEditPopup();
+        renderAllViews();
+
+        // Force immediate in-place DOM update of active slide & bottom buttons
+        const stage = document.getElementById('active-slide-stage');
+        const fsStage = document.getElementById('fullscreen-slide-stage');
+        const slideHtml = renderSingleSlideHTML(appState.activeSlideIndex);
+        if (stage) stage.innerHTML = slideHtml;
+        if (fsStage) fsStage.innerHTML = slideHtml;
+        renderBottomItemButtons();
+        syncSlideScaleMetrics();
+
+        showToast('تم حفظ التعديلات.');
+      }
+
+      function deleteActiveSlide() {
+        pushUndoSnapshot();
+        const idx = appState.activeSlideIndex;
+        if (idx === 0) {
+          showToast('لا يمكن حذف شريحة العنوان الأولى.');
+          return;
+        }
+        const removedItems = appState.slides[idx]?.items || [];
+        const removedIds = new Set(removedItems.map((x) => x.id));
+        appState.extractedItems = appState.extractedItems.filter((x) => !removedIds.has(x.id));
+        appState.slides.splice(idx, 1);
+        if (appState.slides.length < 2) {
+          appState.slides.push({ id: 'slide-content-fallback', isCover: false, items: [] });
+        }
+        appState.activeSlideIndex = Math.min(idx, appState.slides.length - 1);
+        const curItems = appState.slides[appState.activeSlideIndex]?.items || [];
+        appState.selectedItemId = curItems[0]?.id || null;
+        renderAllViews();
+        showToast('تم حذف الشريحة.');
+      }
+
+      function deleteSelectedItem() {
+        pushUndoSnapshot();
+        const id = appState.selectedItemId;
+        if (!id) {
+          showToast('اختر عنصراً أولاً لحذفه.');
+          return;
+        }
+        appState.extractedItems = appState.extractedItems.filter((x) => x.id !== id);
+        for (let s = 1; s < appState.slides.length; s++) {
+          appState.slides[s].items = appState.slides[s].items.filter((x) => x.id !== id);
+        }
+        const curItems = appState.slides[appState.activeSlideIndex]?.items || [];
+        appState.selectedItemId = curItems[0]?.id || null;
+        renderAllViews();
+        showToast('تم حذف العنصر.');
+      }
+
+      function addParagraphHere() {
+        if (appState.activeSlideIndex === 0) {
+          if (appState.slides.length < 2) {
+            appState.slides.push({ id: 'slide-content-2', isCover: false, items: [] });
+          }
+          appState.activeSlideIndex = 1;
+        }
+        const targetSlide = appState.slides[appState.activeSlideIndex];
+        if (!targetSlide) return;
+
+        const newItem = {
+          id: 'para-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          kind: 'paragraph',
+          tagKey: null,
+          headerText: '',
+          headerKind: null,
+          headerColor: '#0284c7',
+          text: 'Nouveau paragraphe',
+          bodyColor: '#000000',
+          imageDataUrl: null,
+          shapeScale: 100,
+          seqOrder: Date.now(),
+        };
+
+        appState.extractedItems.push(newItem);
+        targetSlide.items.push(newItem);
+        appState.selectedItemId = newItem.id;
+        renderAllViews();
+        openEditPopupForItem(newItem.id);
+      }
+
+      function addSlideHere() {
+        const insertIdx = Math.min(appState.slides.length, Math.max(1, appState.activeSlideIndex + 1));
+        appState.slides.splice(insertIdx, 0, {
+          id: 'slide-new-' + Date.now(),
+          isCover: false,
+          items: [],
+        });
+        appState.activeSlideIndex = insertIdx;
+        appState.selectedItemId = null;
+        renderAllViews();
+        showToast(`تمت إضافة الشريحة ${insertIdx + 1}.`);
+      }
+
+      // =========================================================
+      // SHAPE CROP MODAL
+      // =========================================================
+      function openShapeCropForItem(itemId) {
+        const item = appState.extractedItems.find((x) => x.id === itemId);
+        if (!item || !item.imageDataUrl) {
+          showToast('لا يوجد شكل هندسي لقصه.');
+          return;
+        }
+        appState.croppingItemId = item.id;
+        appState.cropRectNorm = null;
+        const imgEl = document.getElementById('crop-target-image');
+        const selRect = document.getElementById('crop-selection-rect');
+        if (selRect) selRect.classList.add('hidden');
+        if (imgEl) imgEl.src = item.imageDataUrl;
+        const m = document.getElementById('modal-crop-shape');
+        m?.classList.remove('hidden');
+        m?.classList.add('flex');
+      }
+
+      function closeCropModal() {
+        appState.croppingItemId = null;
+        appState.cropRectNorm = null;
+        const m = document.getElementById('modal-crop-shape');
+        m?.classList.add('hidden');
+        m?.classList.remove('flex');
+      }
+
+      async function applyShapeCrop() {
+        const item = appState.extractedItems.find((x) => x.id === appState.croppingItemId);
+        if (!item || !item.imageDataUrl) {
+          closeCropModal();
+          return;
+        }
+        const img = await loadImageElement(item.imageDataUrl);
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        const r = appState.cropRectNorm;
+        if (r && r.w >= 0.02 && r.h >= 0.02) {
+          sx = Math.max(0, Math.min(img.width - 1, Math.floor(r.x * img.width)));
+          sy = Math.max(0, Math.min(img.height - 1, Math.floor(r.y * img.height)));
+          sw = Math.max(10, Math.min(img.width - sx, Math.ceil(r.w * img.width)));
+          sh = Math.max(10, Math.min(img.height - sy, Math.ceil(r.h * img.height)));
+        }
+        const c = document.createElement('canvas');
+        c.width = sw;
+        c.height = sh;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sw, sh);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        item.imageDataUrl = c.toDataURL('image/png');
+        syncEditShapePreview(item);
+        closeCropModal();
+        renderAllViews();
+        showToast('تم قص الشكل.');
+      }
+
+      function initCropHandlers() {
+        const wrapper = document.getElementById('crop-stage-wrapper');
+        const selRect = document.getElementById('crop-selection-rect');
+        if (!wrapper || !selRect) return;
+        let dragging = false, sx = 0, sy = 0;
+
+        function rel(cx, cy) {
+          const b = wrapper.getBoundingClientRect();
+          return {
+            x: Math.max(0, Math.min(b.width, cx - b.left)),
+            y: Math.max(0, Math.min(b.height, cy - b.top)),
+            w: Math.max(1, b.width),
+            h: Math.max(1, b.height),
+          };
+        }
+        function start(cx, cy) {
+          const p = rel(cx, cy);
+          dragging = true; sx = p.x; sy = p.y;
+          selRect.style.left = `${sx}px`;
+          selRect.style.top = `${sy}px`;
+          selRect.style.width = '0px';
+          selRect.style.height = '0px';
+          selRect.classList.remove('hidden');
+        }
+        function move(cx, cy) {
+          if (!dragging) return;
+          const p = rel(cx, cy);
+          const l = Math.min(sx, p.x), t = Math.min(sy, p.y);
+          const w = Math.abs(p.x - sx), h = Math.abs(p.y - sy);
+          selRect.style.left = `${l}px`; selRect.style.top = `${t}px`;
+          selRect.style.width = `${w}px`; selRect.style.height = `${h}px`;
+          appState.cropRectNorm = { x: l / p.w, y: t / p.h, w: w / p.w, h: h / p.h };
+        }
+        wrapper.addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); start(e.clientX, e.clientY); } });
+        window.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { dragging = false; });
+        wrapper.addEventListener('touchstart', (e) => { if (e.touches?.[0]) { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        window.addEventListener('touchmove', (e) => { if (dragging && e.touches?.[0]) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        window.addEventListener('touchend', () => { dragging = false; });
+      }
+
+      // =========================================================
+      // FILE UPLOAD, PRINT & PIXEL-ACCURATE PPTX EXPORT
+      // =========================================================
+      async function handleIncomingFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        for (const f of files) {
+          if (f.type === 'application/pdf' && window.pdfjsLib) {
+            const buf = await f.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const vp = page.getViewport({ scale: 2.0 });
+              const c = document.createElement('canvas');
+              c.width = vp.width; c.height = vp.height;
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              appState.uploadedFiles.push({
+                id: 'pdf-' + Date.now() + '-' + p + '-' + Math.random().toString(36).slice(2, 5),
+                name: `${f.name} (ص ${p})`,
+                dataUrl: c.toDataURL('image/png'),
+              });
+            }
+          } else if (f.type.startsWith('image/')) {
+            const url = await new Promise((res, rej) => {
+              const r = new FileReader();
+              r.onload = () => res(r.result);
+              r.onerror = rej;
+              r.readAsDataURL(f);
+            });
+            appState.uploadedFiles.push({
+              id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+              name: f.name,
+              dataUrl: url,
+            });
+          }
+        }
+        renderUploadedCountBanner();
+      }
+
+      async function buildAndPrintSlides() {
+        const printContainer = document.getElementById('print-slides-container');
+        if (!printContainer) return;
+        applySlideFontSize(appState.slideFontSizePt);
+        applySlideVAlign(appState.slideVAlign);
+
+        const pxPerPt = 960 / 720;
+        printContainer.innerHTML = appState.slides
+          .map((_, idx) => {
+            const inner = renderSingleSlideHTML(idx);
+            return `<div class="print-slide-page" style="--slide-px-per-pt:${pxPerPt.toFixed(4)};--slide-font-num:${appState.slideFontSizePt};--slide-font-size:${appState.slideFontSizePt}pt;">${inner}</div>`;
+          })
+          .join('');
+
+        const imgs = Array.from(printContainer.querySelectorAll('img'));
+        await Promise.all(
+          imgs.map((img) => {
+            if (img.complete) return Promise.resolve();
+            return new Promise((res) => {
+              img.onload = res;
+              img.onerror = res;
+            });
+          })
+        );
+
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        window.print();
+      }
+
+      function tokenizeTextWithFractions(rawStr) {
+        const clean = normalizeMathAndSpaces(rawStr, true);
+        if (!clean) return [];
+        const tokenRegex = /(?:\(([^()]+)\)|([0-9a-zA-Zα-ωΑ-Ωπ]+))\s*\/\s*(?:\(([^()]+)\)|([0-9a-zA-Zα-ωΑ-Ωπ]+))/g;
+        const tokens = [];
+        let lastIndex = 0;
+        let match;
+        while ((match = tokenRegex.exec(clean)) !== null) {
+          if (match.index > lastIndex) {
+            tokens.push({ type: 'text', value: clean.slice(lastIndex, match.index) });
+          }
+          const num = (match[1] ?? match[2] ?? '').trim();
+          const den = (match[3] ?? match[4] ?? '').trim();
+          if (num && den) {
+            tokens.push({ type: 'frac', num, den });
+          } else {
+            tokens.push({ type: 'text', value: match[0] });
+          }
+          lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < clean.length) {
+          tokens.push({ type: 'text', value: clean.slice(lastIndex) });
+        }
+        return tokens;
+      }
+
+      async function renderItemBlockPng(item, fontPt, contentWidthIn) {
+        if (!window.html2canvas) return renderItemBlockPngLegacy(item, fontPt, contentWidthIn);
+        const bodyFontPx = fontPt * (96 / 72);
+        const wrap = document.createElement('div');
+        wrap.style.cssText = `position:fixed;left:0;top:0;z-index:-1;width:${contentWidthIn * 96}px;direction:ltr;text-align:left;font-family:Arial,'Inter',sans-serif;font-size:${bodyFontPx}px;line-height:1.28;background:#ffffff;padding:2px 0;`;
+        let html = '';
+        if (item.headerText) {
+          html += `<div style="font-weight:700;color:${item.headerColor || '#0284c7'};margin-bottom:${Math.max(6, bodyFontPx * 0.45)}px;white-space:pre-line;word-break:break-word;">${formatTextWithHorizontalFractions(item.headerText)}</div>`;
+        }
+        if (item.text) {
+          html += `<div style="font-weight:400;color:${item.bodyColor || '#000000'};white-space:pre-line;word-break:break-word;">${formatTextWithHorizontalFractions(item.text)}</div>`;
+        }
+        wrap.innerHTML = html;
+        document.body.appendChild(wrap);
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          await new Promise((r) => setTimeout(r, 60));
+          const rect = wrap.getBoundingClientRect();
+          const canvas = await window.html2canvas(wrap, { scale: 3, backgroundColor: '#ffffff', logging: false, useCORS: true });
+          return { dataUrl: canvas.toDataURL('image/png'), widthIn: contentWidthIn, heightIn: rect.height / 96 };
+        } finally {
+          wrap.remove();
+        }
+      }
+
+      function renderItemBlockPngLegacy(item, fontPt, contentWidthIn) {
+        const dpiScale = 3;
+        const pxPerPt = 96 / 72;
+        const bodyFontPx = fontPt * pxPerPt;
+        const fracFontPx = Math.max(9, bodyFontPx * 0.92);
+        const maxWidthPx = contentWidthIn * 96;
+
+        const mCanvas = document.createElement('canvas');
+        const mCtx = mCanvas.getContext('2d');
+
+        function measureTokensWidth(tokens, isBold) {
+          let w = 0;
+          mCtx.font = `${isBold ? '700' : '400'} ${bodyFontPx}px Arial, sans-serif`;
+          for (const t of tokens) {
+            if (t.type === 'text') {
+              w += mCtx.measureText(t.value).width;
+            } else if (t.type === 'frac') {
+              mCtx.font = `${isBold ? '700' : '400'} ${fracFontPx}px Arial, sans-serif`;
+              const nw = mCtx.measureText(t.num).width;
+              const dw = mCtx.measureText(t.den).width;
+              w += Math.max(nw, dw) + Math.max(8, fracFontPx * 0.45);
+              mCtx.font = `${isBold ? '700' : '400'} ${bodyFontPx}px Arial, sans-serif`;
+            }
+          }
+          return w;
+        }
+
+        function wrapTokensToLines(rawLine, isBold) {
+          const tokens = tokenizeTextWithFractions(rawLine);
+          if (tokens.length === 0) return [[]];
+          const lines = [];
+          let current = [];
+
+          for (const tok of tokens) {
+            if (tok.type === 'frac') {
+              const candidate = [...current, tok];
+              if (current.length > 0 && measureTokensWidth(candidate, isBold) > maxWidthPx) {
+                lines.push(current);
+                current = [tok];
+              } else {
+                current = candidate;
+              }
+            } else {
+              const parts = tok.value.split(/(\s+)/).filter(Boolean);
+              for (const part of parts) {
+                const partTok = { type: 'text', value: part };
+                const candidate = [...current, partTok];
+                if (current.length > 0 && measureTokensWidth(candidate, isBold) > maxWidthPx) {
+                  lines.push(current);
+                  current = [partTok];
+                } else {
+                  current = candidate;
+                }
+              }
+            }
+          }
+          if (current.length > 0) lines.push(current);
+          return lines.length ? lines : [[]];
+        }
+
+        const sections = [];
+        if (item.headerText) {
+          const hText = normalizeMathAndSpaces(item.headerText, true);
+          const hColor = item.headerColor || '#0284c7';
+          sections.push({
+            lines: wrapTokensToLines(hText, true),
+            isBold: true,
+            color: hColor,
+            gapAfterPx: Math.max(6, bodyFontPx * 0.45),
+          });
+        }
+
+        if (item.text) {
+          const bText = normalizeMathAndSpaces(item.text, true);
+          const bColor = item.bodyColor || '#000000';
+          const rawLines = bText.split('\n');
+          const wrappedAll = [];
+          for (const rl of rawLines) {
+            wrappedAll.push(...wrapTokensToLines(rl, false));
+          }
+          sections.push({
+            lines: wrappedAll,
+            isBold: false,
+            color: bColor,
+            gapAfterPx: Math.max(6, bodyFontPx * 0.4),
+          });
+        }
+
+        const normalLineH = bodyFontPx * 1.28;
+        const fracLineH = fracFontPx * 2.25;
+
+        let totalHeightPx = 4;
+        for (const sec of sections) {
+          for (const lineToks of sec.lines) {
+            const hasFrac = lineToks.some((t) => t.type === 'frac');
+            totalHeightPx += hasFrac ? Math.max(normalLineH, fracLineH) : normalLineH;
+          }
+          totalHeightPx += sec.gapAfterPx;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(maxWidthPx * dpiScale);
+        canvas.height = Math.ceil(Math.max(normalLineH, totalHeightPx) * dpiScale);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpiScale, dpiScale);
+        ctx.clearRect(0, 0, maxWidthPx, canvas.height / dpiScale);
+
+        let curY = 2;
+        for (const sec of sections) {
+          const hex = sec.color.startsWith('#') ? sec.color : '#' + sec.color;
+          const weight = sec.isBold ? '700' : '400';
+
+          for (const lineToks of sec.lines) {
+            const hasFrac = lineToks.some((t) => t.type === 'frac');
+            const rowH = hasFrac ? Math.max(normalLineH, fracLineH) : normalLineH;
+            let cursorX = 0;
+
+            for (const tok of lineToks) {
+              if (tok.type === 'text') {
+                ctx.font = `${weight} ${bodyFontPx}px Arial, sans-serif`;
+                ctx.fillStyle = hex;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tok.value, cursorX, curY + rowH / 2);
+                cursorX += ctx.measureText(tok.value).width;
+              } else if (tok.type === 'frac') {
+                ctx.font = `${weight} ${fracFontPx}px Arial, sans-serif`;
+                ctx.fillStyle = hex;
+                ctx.strokeStyle = hex;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const nw = ctx.measureText(tok.num).width;
+                const dw = ctx.measureText(tok.den).width;
+                const padX = Math.max(4, fracFontPx * 0.22);
+                const boxW = Math.max(nw, dw) + padX * 2;
+                const cx = cursorX + boxW / 2;
+                const barY = curY + rowH / 2;
+                const vOffset = Math.max(7, fracFontPx * 0.56);
+                const thick = Math.max(1.2, fracFontPx * 0.08);
+
+                ctx.fillText(tok.num, cx, barY - vOffset);
+                ctx.lineWidth = thick;
+                ctx.beginPath();
+                ctx.moveTo(cx - boxW / 2, barY);
+                ctx.lineTo(cx + boxW / 2, barY);
+                ctx.stroke();
+                ctx.fillText(tok.den, cx, barY + vOffset);
+
+                cursorX += boxW + Math.max(4, fracFontPx * 0.22);
+              }
+            }
+            curY += rowH;
+          }
+          curY += sec.gapAfterPx;
+        }
+
+        return {
+          dataUrl: canvas.toDataURL('image/png'),
+          widthIn: contentWidthIn,
+          heightIn: canvas.height / dpiScale / 96,
+        };
+      }
+
+      async function exportToPPTX() {
+        if (!window.PptxGenJS) {
+          showToast('مكتبة PPTX غير متاحة.');
+          return;
+        }
+        const pptx = new window.PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.title = cleanSpaces(appState.lessonTitle) || 'Cours';
+        const pt = appState.slideFontSizePt || DEFAULT_FONT_PT;
+        const marginX = 0.8;
+        const contentW = 8.4;
+        const lineStepIn = (pt * 1.28) / 72;
+
+        const renderedSlideCache = [];
+        for (let sIdx = 0; sIdx < appState.slides.length; sIdx++) {
+          if (sIdx === 0) {
+            renderedSlideCache.push([]);
+            continue;
+          }
+          const blocks = [];
+          for (const item of appState.slides[sIdx].items || []) {
+            if (item.headerText || item.text) {
+              const pngInfo = await renderItemBlockPng(item, pt, contentW);
+              blocks.push({
+                type: 'textBlock',
+                dataUrl: pngInfo.dataUrl,
+                w: pngInfo.widthIn,
+                h: pngInfo.heightIn,
+                gapAfter: 0.08,
+              });
+            }
+            if (item.imageDataUrl) {
+              const sc = (Number(item.shapeScale) || 100) / 100;
+              let imgW = 2.4 * sc;
+              let imgH = lineStepIn * 4 * sc;
+              try {
+                const imgEl = await loadImageElement(item.imageDataUrl);
+                if (imgEl.width > 0 && imgEl.height > 0) {
+                  const maxW = 2.4 * sc;
+                  const maxH = lineStepIn * 4 * sc;
+                  const ratio = Math.min(maxW / imgEl.width, maxH / imgEl.height);
+                  imgW = imgEl.width * ratio;
+                  imgH = imgEl.height * ratio;
+                }
+              } catch (e) {}
+              blocks.push({
+                type: 'shape',
+                dataUrl: item.imageDataUrl,
+                w: imgW,
+                h: imgH,
+                gapAfter: 0.1,
+              });
+            }
+          }
+          renderedSlideCache.push(blocks);
+        }
+
+        for (let sIdx = 0; sIdx < appState.slides.length; sIdx++) {
+          const slide = pptx.addSlide();
+          if (sIdx === 0) {
+            slide.addText(cleanSpaces(appState.lessonTitle) || 'عنوان الدرس', {
+              x: marginX, y: 1.6, w: contentW, h: 2.4,
+              fontFace: 'Arial', fontSize: 32, bold: true, color: 'DC2626', align: 'center', valign: 'middle',
+            });
+            continue;
+          }
+
+          const blocks = renderedSlideCache[sIdx] || [];
+          const areaTop = 0.34;
+          const areaH = 5.625 * 0.88;
+          let totalH = 0;
+          for (const b of blocks) totalH += b.h + b.gapAfter;
+          const free = Math.max(0, areaH - totalH);
+
+          let curY = areaTop;
+          if (appState.slideVAlign === 'center') curY = areaTop + free / 2;
+          else if (appState.slideVAlign === 'bottom') curY = areaTop + free;
+
+          for (const b of blocks) {
+            const bx = b.type === 'shape' ? marginX + (contentW - b.w) / 2 : marginX;
+            slide.addImage({ data: b.dataUrl, x: bx, y: curY, w: b.w, h: b.h });
+            curY += b.h + b.gapAfter;
+          }
+        }
+
+        const safe = (cleanSpaces(appState.lessonTitle) || 'cours').replace(/[^\w\u0600-\u06FF\-]+/g, '_');
+        await pptx.writeFile({ fileName: `${safe}.pptx` });
+        showToast('تم تحميل ملف PPTX بنجاح.');
+      }
+
+      // =========================================================
+      // EVENT LISTENERS
+      // =========================================================
+      document.addEventListener('change', (e) => {
+        if (!e.target || e.target.id !== 'edit-shape-file-input') return;
+        const file = e.target.files && e.target.files[0];
+        const item = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+        if (!file || !item) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pushUndoSnapshot();
+          item.imageDataUrl = String(reader.result);
+          item.shapeScale = 100;
+          syncEditShapePreview(item);
+          renderAllViews();
+          showToast('تم تحديث الشكل.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.addEventListener('click', async (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const act = el.dataset.action;
+
+        switch (act) {
+          case 'open-api-modal': {
+            const inp = document.getElementById('api-key-input');
+            if (inp) inp.value = appState.apiKey || '';
+            const m = document.getElementById('modal-api-key');
+            m?.classList.remove('hidden'); m?.classList.add('flex');
+            break;
+          }
+          case 'close-api-modal': {
+            const m = document.getElementById('modal-api-key');
+            m?.classList.add('hidden'); m?.classList.remove('flex');
+            break;
+          }
+          case 'save-api-key': {
+            const val = (document.getElementById('api-key-input')?.value || '').trim();
+            appState.apiKey = val;
+            if (val) localStorage.setItem(STORAGE_API_KEY, val);
+            else localStorage.removeItem(STORAGE_API_KEY);
+            const m = document.getElementById('modal-api-key');
+            m?.classList.add('hidden'); m?.classList.remove('flex');
+            renderAllViews();
+            showToast(val ? 'تم حفظ مفتاح API.' : 'تم إزالة المفتاح.');
+            break;
+          }
+          case 'clear-api-key': {
+            appState.apiKey = '';
+            localStorage.removeItem(STORAGE_API_KEY);
+            const inp = document.getElementById('api-key-input');
+            if (inp) inp.value = '';
+            renderAllViews();
+            break;
+          }
+          case 'clear-all':
+            appState.uploadedFiles = [];
+            appState.extractedItems = [];
+            appState.slides = [
+              { id: 'slide-cover-1', isCover: true, items: [] },
+              { id: 'slide-content-2', isCover: false, items: [] },
+            ];
+            appState.activeSlideIndex = 0;
+            appState.selectedItemId = null;
+            document.getElementById('progress-wrapper')?.classList.add('hidden');
+            renderAllViews();
+            showToast('تم مسح الملفات.');
+            break;
+          case 'start-extraction':
+            await runBatchExtraction();
+            break;
+          case 'back-to-upload':
+            setActiveView('upload');
+            renderAllViews();
+            break;
+          case 'prev-slide':
+            if (appState.activeSlideIndex > 0) {
+              appState.activeSlideIndex--;
+              const firstId = appState.slides[appState.activeSlideIndex]?.items?.[0]?.id || null;
+              appState.selectedItemId = firstId;
+              renderAllViews();
+            }
+            break;
+          case 'next-slide':
+            if (appState.activeSlideIndex < appState.slides.length - 1) {
+              appState.activeSlideIndex++;
+              const firstId = appState.slides[appState.activeSlideIndex]?.items?.[0]?.id || null;
+              appState.selectedItemId = firstId;
+              renderAllViews();
+            }
+            break;
+          case 'select-item':
+            appState.selectedItemId = el.dataset.itemId || null;
+            renderAllViews();
+            break;
+          case 'open-edit-selected':
+            openEditPopupForItem(appState.selectedItemId);
+            break;
+          case 'close-edit-modal':
+            closeEditPopup();
+            break;
+          case 'save-edit-modal':
+            saveEditPopup();
+            break;
+          case 'delete-active-slide':
+            deleteActiveSlide();
+            break;
+          case 'undo-last-action':
+            undoLastAction();
+            break;
+          case 'delete-selected-item':
+            deleteSelectedItem();
+            break;
+          case 'delete-editing-item': {
+            const targetId = appState.editingItemId || appState.selectedItemId;
+            if (targetId) {
+              appState.selectedItemId = targetId;
+              deleteSelectedItem();
+            }
+            closeEditPopup();
+            break;
+          }
+          case 'add-paragraph-here':
+            addParagraphHere();
+            break;
+          case 'open-add-analyse-image':
+            openAddAnalyseImageModal();
+            break;
+          case 'close-add-image-modal':
+            closeAddAnalyseImageModal();
+            break;
+          case 'confirm-analyse-extra-image':
+            await confirmAnalyseAndAppendExtraImage();
+            break;
+          case 'add-slide-here':
+            addSlideHere();
+            break;
+          case 'open-crop-selected':
+            openShapeCropForItem(appState.editingItemId || appState.selectedItemId);
+            break;
+          case 'close-crop-modal':
+            closeCropModal();
+            break;
+          case 'apply-shape-crop':
+            await applyShapeCrop();
+            break;
+          case 'pick-edit-shape': {
+            const fi = document.getElementById('edit-shape-file-input');
+            if (fi) {
+              fi.value = '';
+              fi.click();
+            }
+            break;
+          }
+          case 'remove-edit-shape': {
+            const item = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+            if (!item || !item.imageDataUrl) {
+              showToast('لا يوجد شكل لحذفه.');
+              break;
+            }
+            const onlyShape = item.kind === 'shape' && !item.text && !item.headerText;
+            if (onlyShape) {
+              appState.selectedItemId = item.id;
+              deleteSelectedItem();
+              closeEditPopup();
+              break;
+            }
+            pushUndoSnapshot();
+            item.imageDataUrl = null;
+            item.shapeScale = 100;
+            syncEditShapePreview(item);
+            renderAllViews();
+            showToast('تم حذف الشكل من الفقرة.');
+            break;
+          }
+          case 'shape-scale-step': {
+            const item = appState.extractedItems.find((x) => x.id === appState.editingItemId);
+            if (!item || !item.imageDataUrl) break;
+            const delta = Number(el.dataset.delta) || 0;
+            item.shapeScale = Math.min(180, Math.max(40, (Number(item.shapeScale) || 100) + delta));
+            syncEditShapePreview(item);
+            renderAllViews();
+            break;
+          }
+          case 'set-valign':
+            applySlideVAlign(el.dataset.v);
+            renderAllViews();
+            break;
+          case 'font-step': {
+            applySlideFontSize(appState.slideFontSizePt + (Number(el.dataset.step) || 0));
+            renderAllViews();
+            break;
+          }
+          case 'start-fullscreen':
+            document.getElementById('fullscreen-overlay')?.classList.add('active');
+            renderAllViews();
+            break;
+          case 'exit-fullscreen':
+            document.getElementById('fullscreen-overlay')?.classList.remove('active');
+            break;
+          case 'export-pptx':
+            await exportToPPTX();
+            break;
+          case 'print-slides':
+            await buildAndPrintSlides();
+            break;
+        }
+      });
+
+      document.getElementById('lesson-title-input')?.addEventListener('input', (e) => {
+        appState.lessonTitle = e.target.value;
+      });
+
+      document.getElementById('file-input')?.addEventListener('change', async (e) => {
+        await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      const dz = document.getElementById('drop-zone');
+      if (dz) {
+        dz.addEventListener('click', () => document.getElementById('file-input')?.click());
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('border-purple-600'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('border-purple-600'));
+        dz.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-purple-600');
+          if (e.dataTransfer?.files?.length) await handleIncomingFiles(e.dataTransfer.files);
+        });
+      }
+
+      document.getElementById('extra-image-drop-box')?.addEventListener('click', () => {
+        document.getElementById('extra-image-file-input')?.click();
+      });
+
+      document.getElementById('extra-image-file-input')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        e.target.value = '';
+        if (!f || !f.type.startsWith('image/')) return;
+        const url = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(f);
+        });
+        setPendingExtraImage(url);
+      });
+
+      window.addEventListener('paste', async (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const imageFiles = [];
+        const otherFiles = [];
+        for (const it of items) {
+          if (it.kind === 'file') {
+            const f = it.getAsFile();
+            if (f) {
+              if (f.type.startsWith('image/')) imageFiles.push(f);
+              else otherFiles.push(f);
+            }
+          }
+        }
+
+        const addModalOpen = !document.getElementById('modal-add-analyse-image')?.classList.contains('hidden');
+        if (addModalOpen && imageFiles.length > 0) {
+          e.preventDefault();
+          const url = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(imageFiles[0]);
+          });
+          setPendingExtraImage(url);
+          return;
+        }
+
+        if (appState.view === 'preview' && imageFiles.length > 0) {
+          e.preventDefault();
+          openAddAnalyseImageModal();
+          const url = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(imageFiles[0]);
+          });
+          setPendingExtraImage(url);
+          return;
+        }
+
+        const allFiles = [...imageFiles, ...otherFiles];
+        if (allFiles.length) await handleIncomingFiles(allFiles);
+      });
+
+      window.addEventListener('beforeprint', () => {
+        const printContainer = document.getElementById('print-slides-container');
+        if (!printContainer) return;
+        const pxPerPt = 960 / 720;
+        printContainer.innerHTML = appState.slides
+          .map((_, idx) => {
+            const inner = renderSingleSlideHTML(idx);
+            return `<div class="print-slide-page" style="--slide-px-per-pt:${pxPerPt.toFixed(4)};--slide-font-num:${appState.slideFontSizePt};--slide-font-size:${appState.slideFontSizePt}pt;">${inner}</div>`;
+          })
+          .join('');
+      });
+
+      window.addEventListener('resize', syncSlideScaleMetrics);
+      window.addEventListener('load', () => {
+        rebuildSlidesFromItems();
+        appState.activeSlideIndex = appState.slides.length > 1 ? 1 : 0;
+        appState.selectedItemId = appState.slides[appState.activeSlideIndex]?.items?.[0]?.id || null;
+        initCropHandlers();
+        setActiveView('upload');
+        renderAllViews();
+      });
+    })();
+  </script>
+</body>
+</html>
